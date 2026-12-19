@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/inter/wght.css'
 import './style.css'
+import './workspace-ui.css'
+import { WorkspaceNavigation, WorkspacePanel } from './WorkspaceNavigation'
 import { assetType, sample, summarize, updateRecord } from './review'
 import { assets } from './assets'
 import { EvidenceForm } from './EvidenceForm'
@@ -60,6 +62,20 @@ function load() {
 
 function App({ user, setUser, localAccount, connected, online, selected, report, onSelect }) {
   const install = useInstall()
+  const [page, setPage] = useState('overview')
+  const [guidance, setGuidance] = useState(() => {
+    try { return { level: 'guided', adapt: true, onboarded: false, ...JSON.parse(localStorage.getItem('hp:guidance') || '{}') } }
+    catch { return { level: 'guided', adapt: true, onboarded: false } }
+  })
+  function updateGuidance(value) {
+    setGuidance(value)
+    try { localStorage.setItem('hp:guidance', JSON.stringify(value)) } catch { /* Session only */ }
+  }
+  function navigate(id) {
+    setPage(id)
+    if (current) save({ current: null, items })
+    window.scrollTo(0, 0)
+  }
   const [workspace, setWorkspace] = useState(() => {
     if (user) return { current: selected, items: [] }
     const saved = load()
@@ -160,9 +176,17 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     save({ current, items: items.map(item => item.id === current ? { ...item, ...updated } : item) }, 'Saved')
   }
   function replaceReview(updated) {
-    perform(async () => accept(user ? await api(`/api/reviews/${current}/save`, {
-      version: updated.version, records: updated.records,
-    }) : updated))
+    perform(async () => {
+      const result = user ? await api(`/api/reviews/${current}/save`, {
+        version: updated.version, records: updated.records,
+      }) : updated
+      accept(result)
+      if (guidance.adapt) {
+        const completed = (guidance.completed || 0) + 1
+        updateGuidance({ ...guidance, completed,
+          level: guidance.level === 'guided' && completed >= 3 ? 'standard' : guidance.level })
+      }
+    })
   }
   function create(item) {
     perform(async () => {
@@ -179,21 +203,10 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
   }
   if (report && review) return <Report review={review} summary={summary} close={() => onSelect(current)}/>
   const portfolio = () => save({ current: null, items })
-  const tools = <>
-    <button className="plain current" onClick={portfolio}><LayoutDashboard/>Portfolio</button>
-    <button className="plain" onClick={() => setModal('help')}><BookOpen/>Methodology</button>
-    <button className="plain install" onClick={() => setModal('install')}><Download/>{install.installed ? 'Installed' : 'Install app'}</button>
-    {user && <a href="#/local">Open local workspace</a>}
-    {review && <button className="primary" onClick={() => setModal({ create: 'website' })}><Plus/>New assessment</button>}
-  </>
-  return <>
-    <header className="workspace-header"><nav aria-label="Workspace">
-      <Brand href="#/"/>
-      <div className="desktop-tools">{tools}</div>
-      {localAccount ? <a href="#/workspace">Account workspace</a> :
-        connected && <button className="account-button" onClick={() => user ? setModal('account') : location.hash = '#/sign-in'}><CircleUserRound/>{user ? 'Account' : 'Sign in'}</button>}
-      <button className="menu-trigger" aria-label="Menu" aria-haspopup="dialog" onClick={() => setModal('menu')}><Menu/></button>
-    </nav></header>
+  return <WorkspaceNavigation page={current ? 'assessment' : page} go={navigate}
+    help={() => setModal('help')} install={() => setModal('install')}
+    account={localAccount ? <a href="#/workspace">Account workspace</a> :
+      connected && <button onClick={() => user ? setModal('account') : location.hash = '#/sign-in'}><CircleUserRound/>{user ? 'Account' : 'Sign in'}</button>}>
     <main>
       {user && <section className="workspace-bar">
         <strong>{user.email}</strong>
@@ -209,8 +222,20 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       {saved && <p className="save-status" role="status">{saved}</p>}
       {!ready && !error && <p>Loading assessments…</p>}
       {storageError && <p role="alert">Browser storage unavailable. Your latest changes are temporary. Print a report before leaving.</p>}
-      {!current && ready && <Dashboard items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
+      {!current && ready && page === 'overview' && !guidance.onboarded && <section className="panel-card guidance-intro">
+        <h2>Make this workspace yours</h2>
+        <p>Choose how much explanation you want while reviewing evidence.</p>
+        <div className="guidance-options">{[['guided','Guide me'], ['standard','Some guidance'], ['expert','Keep it concise']].map(([level, label]) =>
+          <button key={level} onClick={() => updateGuidance({ ...guidance, level, onboarded: true })}>{label}</button>)}</div>
+        <small>You can change this in Settings at any time.</small>
+      </section>}
+      {!current && ready && ['overview', 'assets', 'assessments'].includes(page) && <Dashboard view={page} items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
         user={user} temporary={storageError} reminders={pending} setModal={setModal} open={id => save({ current: id, items })}/>}
+      {!current && ready && !['overview', 'assets', 'assessments'].includes(page) &&
+        <WorkspacePanel key={page} page={page} items={items.map(item => item.records ? { ...item, progress: summarize(item) } : item)}
+          open={id => save({ current: id, items })} report={id => { save({ current: id, items }); onSelect(id, true) }}
+          create={() => setModal({ create: 'website' })} help={() => setModal('help')}
+          settings={guidance} setSettings={updateGuidance} setModal={setModal}/>}
       {current && !review && ready && listing && <p>Loading {listing.company}…</p>}
       {review && <><div className="intro between">
         <div>
@@ -239,9 +264,6 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       </div>
       </>}
     </main>
-    {modal === 'menu' && <Dialog title="Workspace" onClose={close}>
-      <div className="mobile-tools">{tools}</div>
-    </Dialog>}
     {modal?.guide && <GuidePlayer guide={modal.guide} close={close}/>}
     {modal === 'account' && <Dialog title="Account" onClose={close}>
       <Account user={user} api={api} onLogout={() => { setUser(null); location.hash = '#/' }}/>
@@ -279,11 +301,11 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     </Dialog>}
     {modal?.create && <Dialog title="New assessment" onClose={close}>
       {error && <p role="alert">{error}</p>}
-      <ReviewForm user={user} initialType={modal.create} close={close} onSave={create}/>
+      <ReviewForm guidance={guidance.level} user={user} initialType={modal.create} close={close} onSave={create}/>
     </Dialog>}
     {modal?.row && <Dialog title={modal.row.title} onClose={close}>
       {error && <p role="alert">{error}</p>}
-      <ReviewForm user={user} requested={review.requested} readonly={readonly} row={modal.row} close={close} onSave={({ status, note }) => {
+      <ReviewForm guidance={guidance.level} user={user} requested={review.requested} readonly={readonly} row={modal.row} close={close} onSave={({ status, note }) => {
         if (status === modal.row.status && note.trim() === modal.row.note) return close()
         replaceReview(updateRecord(review, modal.row.id, status, note))
       }}/>
@@ -303,7 +325,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       <p>Progress counts both supported controls and those needing action. It is not a security score. Priorities are suggested review priorities, not measured risk.</p>
       <p>{user ? 'Account records are stored on this server. Administrators can read shared requests.' : 'Local notes are stored unencrypted in this browser. Anyone with the browser profile may see them.'} Use redacted references only. Reports include all saved notes.</p>
     </Dialog>}
-  </>
+  </WorkspaceNavigation>
 }
 
 function Root() {

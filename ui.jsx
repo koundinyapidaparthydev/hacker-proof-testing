@@ -82,7 +82,7 @@ export function ScopeFields({ initialType }) {
   </>
 }
 
-export function ReviewForm({ row, initialType, onSave, close, user, readonly, requested, demo }) {
+export function ReviewForm({ row, initialType, onSave, close, user, readonly, requested, demo, guidance = 'guided' }) {
   const [status, setStatus] = useState(row?.status || 'pending')
   const [error, setError] = useState('')
   function submit(event) {
@@ -100,7 +100,8 @@ export function ReviewForm({ row, initialType, onSave, close, user, readonly, re
       <small>Read only. Compare this statement against the supporting records before issuing a certificate.</small>
     </> : row ? <>
       <p>{row.question}</p>
-      <div className="hint"><b>Suggested evidence</b>{row.evidence}</div>
+      {guidance === 'guided' ? <div className="hint"><b>Suggested evidence</b>{row.evidence}</div> :
+        <details><summary>Suggested evidence</summary><p>{row.evidence}</p></details>}
       {row.attestation && <small>JSON attestation · {row.attestation.asOf} · {String(row.attestation.value)}.
         Saving changes replaces this with a manual decision.</small>}
       <fieldset>

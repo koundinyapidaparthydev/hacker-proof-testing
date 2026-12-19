@@ -78,7 +78,7 @@ function GuideArtwork({ id }) {
   </span>
 }
 
-function Guides({ play }) {
+export function Guides({ play }) {
   return <section className="guides" aria-labelledby="guides-title">
     <h2 id="guides-title">Video guides</h2>
     <div className="guide-grid">{guides.map(guide =>
@@ -164,18 +164,18 @@ function Portfolio({ items, filter, setFilter, query, setQuery, reminders, open,
   </section>
 }
 
-export function Dashboard({ setModal, temporary, ...portfolio }) {
+export function Dashboard({ view = 'overview', setModal, temporary, ...portfolio }) {
   const create = type => setModal({ create: type })
   return <div className="dashboard">
     <div className="dashboard-title between">
-      <div><h1>Assessment dashboard</h1>
+      <div><h1>{view === 'overview' ? 'Assessment dashboard' : view === 'assets' ? 'My assets' : 'Assessments'}</h1>
         <span>{portfolio.user ? <><Server/>Account workspace</> :
           <><Monitor/>Local workspace <i/> {temporary ? 'Temporary changes' : 'Saved in this browser'}</>}</span>
       </div>
       <button className="primary" onClick={() => create('website')}><Plus/>New assessment</button>
     </div>
     {portfolio.items.length ? <Portfolio {...portfolio}/> : <Start create={create}/>}
-    <Guides play={guide => setModal({ guide })}/>
+    {view === 'overview' && <Guides play={guide => setModal({ guide })}/>}
     <div className="dashboard-note"><ShieldCheck/>Documentation only. HackerProof never visits links or inspects devices.</div>
   </div>
 }
