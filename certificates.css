@@ -1,0 +1,41 @@
+.cert-panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 18px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.cert-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px }
+.cert-line + .cert-line, .cert-reminder + .cert-line { margin-top: 12px }
+.cert-line strong { display: inline-flex; align-items: center; gap: 9px }
+.cert-line strong span { background: #edf3f7; color: var(--navy); padding: 3px 9px; border-radius: 6px; font-size: 15px }
+.cert-line .choice { flex: 1 1 360px; margin: 0 }
+.cert-panel button { height: 34px; padding: 0 10px; font-size: 12px }
+.cert-panel a, .cert-page a, .cert-rubric summary { color: var(--accent); font-weight: 560; text-underline-offset: 3px }
+.cert-panel a { display: inline-flex; align-items: center; gap: 5px }
+.cert-panel a svg { width: 14px }
+.cert-reminder { color: #854508; background: #fff4de; padding: 9px 12px; border-radius: 8px; margin-top: 10px }
+.cert-rubric { margin: 0 0 0 auto }
+.cert-rubric[open] { width: 100%; color: #435d73 }
+.cert-rubric p { margin: 6px 0 }
+.review-checks { max-width: 580px }
+.review-checks details { border-top: 1px solid var(--line); padding: 12px 0 4px }
+.review-checks select { display: block; appearance: auto; width: 100%; margin-top: 6px; padding: 6px 9px }
+.review-checks summary, .evidence-plan summary { color: var(--accent) }
+.evidence-plan .picker button { height: auto; padding: 12px; white-space: normal }
+.evidence-plan .picker svg { flex-shrink: 0 }
+.cert-page { overflow-wrap: anywhere }
+.cert-page article { border-top: 5px solid var(--accent) }
+.cert-page article h2 { margin: 0 }
+.cert-status { color: #9c3429; font-size: 16px; text-transform: uppercase; letter-spacing: .05em }
+.cert-status.valid { color: var(--accent) }
+.cert-award { display: grid; margin: 22px 0; border-left: 3px solid var(--accent); padding-left: 16px }
+.cert-award strong { font-size: 28px; line-height: 1.25 }
+.cert-verify { display: flex; align-items: center; gap: 16px; font-size: 13px }
+@media screen and (max-width: 610px) {
+  .cert-rubric { margin-left: 0 }
+  .cert-verify { display: block }
+  .cert-status { font-size: 13px }
+  .cert-page .brand { font-size: 17px }
+}

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "assetType": "website",
+  "asOf": "2026-01-15",
+  "controls": {
+    "mfa": true,
+    "transport": false,
+    "access": true,
+    "backup": false,
+    "retention": true
+  }
+}

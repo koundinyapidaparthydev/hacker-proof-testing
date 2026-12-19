@@ -1,0 +1,160 @@
+# HackerProof · Assurance workspace
+
+Review existing documentation for a website, mobile app, hardware group or firewall. This installable web app (PWA) runs on desktop and mobile. It treats links and nicknames as assessment labels. It never requests a pasted link, checks whether an app exists, inspects equipment, reads system settings or verifies a control independently.
+
+## Run the full workspace
+
+Extract the ZIP, open a terminal in the folder containing `package.json` and use Node.js 24.12+ (tested with 24.24) and npm:
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Open **http://localhost:4180/**. Keep the process running. The first screen is the product page: **Try demo**, **Sign in** and **Open local workspace**. The demo uses fictional in-memory records and never writes to an account. The server listens on loopback only. `PORT` changes the port. `HP_DATA_DIR` selects the private directory for `workspace.sqlite` and any evidence inbox (default `.hackerproof`); keep it outside `dist/` and any other publicly served folder. The archive includes a prebuilt `dist/` but no accounts, database, dependencies or settings.
+
+### Firebase Spark preview (guest only)
+
+The Firebase project is `hacker-proof-7ba1a`, not the separate `hackerproof` Google Cloud project. Keep Spark with no billing account linked. Use **Firebase Hosting**, not App Hosting. Do not upgrade to Blaze. The CLI configuration targets only `dist-firebase/`, which is separate from the Node server's `dist/`. Never put data, credentials or inbox files under either build folder.
+
+After `npm ci`, run `npm run build:firebase` then `npm run preview:firebase`. Open `http://127.0.0.1:4183/`. These commands do not publish anything. This build initializes the registered Firebase web app with its public identifiers, without Analytics, API keys or data collection. It serves the interactive demo, browser-only portfolio, evidence import, private reports and offline installation. Guest data stays in the browser.
+
+Firebase Hosting does not run Express or SQLite. The preview makes no account API requests. Account sign-in, cloud data, reviewer decisions, billing, issuance and live verification are not connected on this target. Web app registration does not authorize deployment. No paid APIs, functions or backend rewrites are configured.
+
+### Try the customer and reviewer workflow
+
+1. Select **Sign in → Create account**. Use a fictional email and a unique password of 12–128 characters. Server assessments and the guest workspace are separate. Signing in does not upload local data.
+2. The account portfolio lists each asset with progress, grade and review status. Create an assessment and record decisions. The evidence plan names missing or outdated controls. Select **Request certificate review → Share and request** to share this assessment and its notes with administrators. Use only information approved for sharing. If issued, the company and website or app listing appear on a public record.
+3. In another browser profile register a separate reviewer account and copy its ID from **Account**. There is no default administrator. In another terminal in the same folder, using the same `HP_DATA_DIR`, replace `ACCOUNT_ID` with that reviewer ID and run `node server.js promote ACCOUNT_ID`. Sign back in as the reviewer. `node server.js demote ACCOUNT_ID` removes the role. Either change ends that account's sessions.
+4. Open **Admin**, select a pending request and review the read-only documentation. The reviewer can return a reason or, for an eligible assessment, record authorization and source checks and issue the certificate. **Public verification & print** opens a signed-out status page with QR and PDF printing. It omits private notes, account information and hardware/firewall nicknames. A localhost QR works only on the serving computer; cross-device links require a separately hosted server and a trusted HTTPS `HP_ORIGIN` without a trailing slash.
+5. Both the owner and an authorized administrator can permanently revoke the certificate or report a material change. Editing evidence withdraws the request and invalidates the certificate. Refresh the original verification page to see its status. Reassess and update the evidence before requesting a replacement.
+
+### Offline hardware and firewall companion
+
+With Node.js 22+, from this folder:
+
+```sh
+node companion.js
+node companion.js check hardware-evidence.json
+```
+
+The [companion](companion.md) writes a private JSON attestation for later import. It does not inspect devices.
+
+### What runs automatically
+
+- [Grading and certificates](certificates.md): **U** means incomplete or stale evidence. **D** means a high-priority gap. Neither is eligible. **A** (all supported), **B** (one lower-priority gap) and **C** (multiple lower-priority gaps) are eligible for 6 months, 3 months and 30 days respectively. Terms schedule reassessment, not a prediction of future safety. The server checks expiration every minute and at lookup. The dashboard shows reminders during the final week and after expiration or revocation. No email reminders are sent.
+- [Collection & analysis](insights.md): opt in to scheduled imports from a private, operator-managed JSON inbox, checked every minute. Only empty decisions are populated. This is not device monitoring. Documentation suggestions use rules by default; a separately installed, offline Ollama model can optionally rank those suggestions. Neither changes the grade.
+- [Billing](billing.md): simulate one-time or monthly support and cancellation locally. Optional Stripe **test** keys enable hosted test checkout and signed webhook updates. No live charges or paid certificates.
+
+## Run the prebuilt guest app
+
+Extract the entire ZIP. From the folder containing `launch.py`, run **one** command in a terminal:
+
+- macOS or Linux: `python3 launch.py`
+- Windows: `py -3 launch.py` (or `python launch.py` with Python 3 on PATH)
+
+Use Python 3.8+; no package installs or internet connection are needed. Open **http://localhost:4179/** on the same computer, leave that terminal running during setup, and select **Install app**. The launcher only serves the built files on loopback. Press Ctrl+C to stop; run the same command to serve again. If the port is busy, use the portable file instead.
+
+**No server or Python:** open `dist/hackerproof.html` directly in a modern browser. It includes all scripts, styles and fonts. This file is also available from **Install app → Download portable HTML** on the production site. It does not include saved data and cannot install itself. File storage varies by browser and file location.
+
+### Installation and offline use
+
+Use the production app over HTTPS or localhost. Open it once while the server is available. Check **Install app** for “Offline shell ready” before disconnecting. If offered, use **Install now**, or:
+
+- **Desktop:** Chrome or Edge → address-bar install icon or browser menu → Install. On recent macOS, Safari → File → Add to Dock.
+- **Android:** Chrome → ⋮ → Add to Home screen → Install.
+- **iPhone/iPad:** Safari → Share → Add to Home Screen → enable Open as Web App if offered → Add.
+
+Browser support and menu wording vary. On a phone, `localhost` means the phone itself. Use a trusted HTTPS copy of the contents of `dist/` on a dedicated origin, or a local server on that device. Do not expose the loopback launcher to the network. No hosted site or app store package is included. Launch the installed app once with its server available and check readiness there too. Cached files can be evicted; reconnect to the same server if needed. Close all app windows and reopen after serving an update.
+
+Use the same profile, protocol, host and port for consistent guest persistence. Legacy `hackerproof:workspace:v1` reviews are read as website assessments. Guest data does not sync across origins (including different ports) or devices. Installed apps may have separate storage. Portable files opened in the same browser may share a workspace even from different folders. Do not rely on separate files for isolation. The Python launcher, static hosting, portable file and offline shell support guest mode only; accounts and live verification require the Node server.
+
+## Work with assessments
+
+1. Open **Try demo** for fictional Northstar Commerce, or **Open local workspace** for an empty browser workspace. Sign in for an empty account workspace. Choose **New assessment**, select an asset and enter a redacted company name. Website URLs are reduced to an HTTP(S) origin. Direct HTTPS `apps.apple.com` and `play.google.com/store/apps/details` links are normalized to the store and app ID, without tracking details. Use only nicknames for hardware and firewalls.
+2. Open a control. Review the suggested documentation separately and record a redacted reference or a reason for follow-up. Use **Unreviewed** when you don't know.
+3. **Action plan** sorts documented follow-ups by suggested priority, not measured severity. Save a new decision after reviewing updated evidence.
+4. **View report → Print / Save PDF** exports the current decisions, notes, action plan and outstanding requests. Use **Portfolio** to switch between reviews. While signed in, **Open local workspace** opens a separate browser-only portfolio (`#/local`); **Account workspace** returns to the server portfolio (`#/workspace`).
+
+Progress is supported plus needs action, divided by all controls (12 website, 8 each for mobile, hardware or firewall). A review can be 100% complete even when every control needs action. This custom checklist is not a security score, certification or compliance framework.
+
+### Importing high-level attestations
+
+Use **Import evidence → Download template** for the selected assessment. **Control IDs & questions** explains each key. Edit the JSON in a plain text editor. Replace `null` with a boolean for each known answer and **remove unanswered keys**. Set `asOf` to the evidence date (UTC). For example:
+
+```json
+{
+  "version": 1,
+  "assetType": "firewall",
+  "asOf": "2026-01-15",
+  "controls": { "policy": true, "exceptions": false }
+}
+```
+
+The four files in `examples/` are fictional. Use only in a practice assessment of the matching type. They are not evidence for a real asset.
+
+- Use a UTF-8 `.json` file up to 4 KiB. Only the four fields shown are accepted, once each, without escapes. `version` is the number 1. `assetType` must exactly match `website`, `mobile`, `hardware` or `firewall`. `asOf` must be a real, nonfuture `YYYY-MM-DD` date. Include at least one matching control ID and only literal `true` (Supported) or `false` (Needs action). No names, identifiers, file attachments, configuration, logs or free text.
+- Choose the file, check the scope and preview, then confirm and apply. Nothing is applied on selection. The file cannot identify the individual asset; the reviewer is responsible for matching it. Existing decisions and nonempty notes are skipped. Omitted controls stay unchanged.
+- Manual import records the self-reported value, source type, evidence date and import time, not the filename or file. Editing a decision manually replaces that attribution. The source is not authenticated. Activity history does not retain past versions of the original notes.
+
+## Build from source
+
+Use the same Node and npm versions as the full workspace:
+
+```sh
+npm ci
+npm test
+npm run build
+npm run dev
+```
+
+`npm run dev` is for development only. `npm run build` generates both the standalone file and the installable production shell with a content-versioned worker. Use the launcher above to check installation and offline behavior.
+
+## Local performance check
+
+`npm run benchmark` uses a temporary SQLite database and one HTTP client on loopback. It creates an equal rotation of website, app, hardware and firewall assessments with dated answers. Each measurement includes parsing the response, five warmups and 50 sequential samples. The dashboard includes details for one selected assessment; `?selected=` with no ID sends no notes. These are local measurements, not estimates of simultaneous users or hosted latency.
+
+- **1 assessment:** Dashboard 2,386 bytes, median 1.374 ms, p95 1.702 ms. Full list 2,290 bytes, median 1.370 ms, p95 2.101 ms. No additional database pages needed.
+- **100 assessments:** Dashboard 34,680 bytes, median 5.037 ms, p95 6.295 ms. Full list 169,325 bytes, median 5.670 ms, p95 8.432 ms. SQLite growth 245,760 bytes.
+- **500 assessments:** Dashboard 168,080 bytes, median 24.256 ms, p95 31.576 ms. Full list 846,525 bytes, median 22.711 ms, p95 26.569 ms. SQLite growth 1,183,744 bytes.
+
+Growth counts allocated pages above the signed-in, empty workspace, excluding the write-ahead log. At 500 assessments the dashboard transfers about 80% fewer bytes but takes longer to compute than the full list. The server still reads every authorized assessment to calculate summaries; measure concurrent use and add pagination before extrapolating to larger portfolios.
+
+## Incident library
+
+**Research cutoff: December 18, 2026.** Choose the service you operate. Each Markdown chapter contains 40 numbered defensive lessons, with incident reporting, an interpretation and a concrete record to review. These reference documents are separate from the app’s four checklists.
+
+- [Web applications](incident-library/web-apps.md) — browser-facing products and online services.
+- [Mobile apps](incident-library/mobile-apps.md) — mobile products, devices and platform controls.
+- [Wi-Fi and internet access](incident-library/wifi-internet.md) — wireless access, connectivity and network operators.
+- [APIs and integrations](incident-library/apis.md) — data exchange between services and partners.
+- [Servers and cloud infrastructure](incident-library/servers.md) — hosting and infrastructure operations.
+- [Embedded software and firmware](incident-library/embedded.md) — trusted software on hardware and its lifecycle.
+- [Internet of Things](incident-library/iot.md) — connected products and the services behind them.
+- [Industrial machinery](incident-library/machinery.md) — controls, physical safety and production continuity.
+
+### How to use the reporting
+
+1. **Read the source.** Start with the named event, date and observed effect. A report about a shutdown does not prove that an attacker controlled the equipment. A potential impact is not an observed harm. Later disclosures may change the account.
+2. **Decide whether the dependency exists here.** Identify the owner, the service or physical process at stake and the safeguard you expect. Distinguish one shared supplier from genuinely independent fallback options.
+3. **Request existing evidence.** Use dated, redacted records from an authorized owner. Record what they establish and what remains unknown. No live testing or changes to equipment are needed.
+4. **Track a decision and a follow-up.** Assign an owner, due date and acceptance criteria to each gap. Close it only after a second review of updated evidence. For safety-critical equipment, defer decisions to qualified operations and safety personnel.
+
+**Example:** [Industrial lesson 21](incident-library/machinery.md#21-remote-supervision-can-stop-while-generation-continues) describes a loss of remote supervision while electricity production continued. A production chart supports a claim about output, not about remote visibility. Ask the operations lead for a separate record of data freshness and control availability. If only the production chart is available, leave remote supervision unreviewed.
+
+The 320 entries are not 320 unique incidents or attack techniques. One event can teach several different lessons. The selection includes recent news, first-party accounts, government notices and older documented cases; it is not an exhaustive list, a frequency ranking or a security certification. **Observed** describes the linked reporting. **Lesson** and **Review** are interpretations and defensive recommendations, not claims about the affected organization's internal practices.
+
+## Data limits
+
+Use synthetic or redacted information. Never enter personal information, credentials, confidential evidence or secrets in assessment fields.
+
+This product is a documentation review of submitted records. It is not technical validation: it does not test systems, inspect devices or confirm that a control works in production.
+
+Minimum inputs for a usable decision: a company name, one asset label, and for each control either a yes/no attestation dated in UTC or a short redacted reference. Optional later: a review request, reviewer case ID and billing simulation. Original records stay with the owner.
+
+Retention: guest reviews remain in browser storage until deleted or cleared. Account assessments remain until deleted. Sessions expire after eight hours or end earlier on logout or suspension. There is no automatic purge of activity, certificate summaries or private reviewer checks (authorization method, source method and case ID). These remain in the operator's database after assessment deletion. The demo never writes guest or account storage.
+
+Guest reviews are stored unencrypted in browser storage; anyone using that profile can read them, and clearing browser data can erase them. Account records are stored in a local SQLite database, not encrypted by the application. Passwords are salted and hashed. The prototype does not verify email addresses, recover passwords, provide cloud backups or establish asset ownership. Dashboard lists send progress, grade and certificate status for every asset, and notes only for the open assessment.
+
+Administrators can view accounts, recent activity and requested reviews. Suspensions end customer sessions, withdraw requests and invalidate certificates. Deleting an assessment does not erase exported reports, activity records, operator-managed inbox files or issued certificate summaries. Anyone with the verification link can still see a revoked or expired record. The full private report includes notes; share only the verification link when that is all the recipient needs.

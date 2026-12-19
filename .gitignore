@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-firebase/
+.firebase/
+.env*
+*.log
+.hackerproof/
+*.sqlite*
+inbox/

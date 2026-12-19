@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "assetType": "firewall",
+  "asOf": "2026-01-15",
+  "controls": {
+    "policy": true,
+    "exceptions": false,
+    "changes": true,
+    "administration": false,
+    "recertification": true
+  }
+}

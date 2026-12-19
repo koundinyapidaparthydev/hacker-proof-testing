@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "assetType": "hardware",
+  "asOf": "2026-01-15",
+  "controls": {
+    "custody": true,
+    "firmware": false,
+    "repair": true,
+    "retirement": false,
+    "support": true
+  }
+}

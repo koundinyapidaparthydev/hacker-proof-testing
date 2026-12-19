@@ -1,0 +1,254 @@
+{
+  "mfa": {
+    "chapter": "servers",
+    "title": "06. Verify sign-in policy at the database",
+    "check": "Check the database’s enforcement report for human accounts outside the multifactor policy.",
+    "citation": "Mandiant · 2024",
+    "url": "https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion"
+  },
+  "transport": {
+    "chapter": "embedded",
+    "title": "39. Check protection of older records",
+    "check": "Check the encryption migration report for explicit coverage of records written before activation.",
+    "citation": "SEC · 2022",
+    "url": "https://www.sec.gov/files/litigation/admin/2022/34-95832.pdf"
+  },
+  "access": {
+    "chapter": "mobile-apps",
+    "title": "14. Protect internal copies of wellness data",
+    "check": "Match each analytics role that can read individual records to a current approval explaining why staff need that access.",
+    "citation": "TechCrunch · 2026",
+    "url": "https://techcrunch.com/2026/06/03/ultrahuman-says-hackers-accessed-customers-wellness-data-via-internal-tool/"
+  },
+  "backup": {
+    "chapter": "machinery",
+    "title": "19. Restoration work can begin before containment is complete",
+    "check": "Check who documents residual risk, authorizes emergency recovery and verifies the recovered state after containment.",
+    "citation": "The Record · 2026",
+    "url": "https://therecord.media/poland-uncovers-critical-infrastructure-attack-hidden"
+  },
+  "retention": {
+    "chapter": "apis",
+    "title": "11. Separate proof from the decision",
+    "check": "Check the provider’s retention schedule for separate deletion deadlines for images and verification results.",
+    "citation": "TechRadar · 2026",
+    "url": "https://www.techradar.com/pro/security/booking-com-says-third-party-data-breach-could-have-led-to-some-customer-details-being-breached-including-id-details"
+  },
+  "logging": {
+    "chapter": "iot",
+    "title": "14. Disclose human review",
+    "check": "Compare the notice shown at setup with the contractor agreement’s description of human review.",
+    "citation": "Svenska Dagbladet · 2026",
+    "url": "https://www.svd.se/a/K8nrV4/metas-ai-smart-glasses-and-data-privacy-concerns-workers-say-we-see-everything"
+  },
+  "patch": {
+    "chapter": "apis",
+    "title": "02. Require approval for maintenance changes",
+    "check": "Check the last contractor release ticket for a data owner’s approval of changes to returned fields.",
+    "citation": "emailexpert · 2026",
+    "url": "https://emailexpert.com/sourcenext-final-report-unauthenticated-api-readable-passwords/"
+  },
+  "secrets": {
+    "chapter": "mobile-apps",
+    "title": "05. Verify store disclosures against actual data",
+    "check": "Reconcile the published Data safety form with the release's verified list of data types and recipients.",
+    "citation": "EFF · 2026",
+    "url": "https://www.eff.org/deeplinks/2026/07/developers-beware-ad-libraries-betray-your-users-location-privacy"
+  },
+  "response": {
+    "chapter": "machinery",
+    "title": "01. An unexpected release can outlast the initial incident",
+    "check": "Compare the last abnormal-flow exercise timeline with the safety team’s maximum response time.",
+    "citation": "Reuters · 2025",
+    "url": "https://www.reuters.com/technology/norway-spy-chief-blames-russian-hackers-dam-sabotage-april-2025-08-13/"
+  },
+  "offboarding": {
+    "chapter": "web-apps",
+    "title": "01. Check ownership beyond sign-in",
+    "check": "Check the latest access-control test report for a denied document read between unrelated patient accounts.",
+    "citation": "NZ Privacy Commissioner · 2026",
+    "url": "https://www.privacy.org.nz/focus-areas/manage-my-health-inquiry/executive-summary-manage-my-health-phase-one/"
+  },
+  "release": {
+    "chapter": "web-apps",
+    "title": "25. Tie releases to independent approval",
+    "check": "Match one production release to an approval by a second person for that exact build.",
+    "citation": "1Password · 2026",
+    "url": "https://1password.com/blog/security-incident-root-cause-remediation-nov-2026"
+  },
+  "owner": {
+    "chapter": "servers",
+    "title": "05. Assign owners to service accounts",
+    "check": "Compare one production service account’s granted roles with the tasks its named owner approved.",
+    "citation": "Dropbox · 2024",
+    "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762324000024/may2024exhibit991.htm"
+  },
+  "permissions": {
+    "chapter": "mobile-apps",
+    "title": "02. Account for time in the background",
+    "check": "Compare an approved test device's location access timeline with the periods when the app was on screen.",
+    "citation": "Office of the Privacy Commissioner of Canada · 2022",
+    "url": "https://www.priv.gc.ca/en/opc-actions-and-decisions/investigations/investigations-into-businesses/2022/pipeda-2022-001"
+  },
+  "storage": {
+    "chapter": "iot",
+    "title": "40. Confirm migration before shutdown",
+    "check": "Check the migration register for a dated local-control confirmation for each device marked as retained.",
+    "citation": "Tuổi Trẻ via Vietnam.vn · 2026",
+    "url": "https://www.vietnam.vn/en/thiet-bi-thong-minh-mat-tri-thong-minh-sau-khi-hang-dong-may-chu"
+  },
+  "distribution": {
+    "chapter": "machinery",
+    "title": "29. Product delivery needs its own recovery plan",
+    "check": "Ask for the approved alternative distribution agreements and evidence that receiving locations can handle the planned volumes safely.",
+    "citation": "US Department of Energy · 2021",
+    "url": "https://www.energy.gov/ceser/colonial-pipeline-cyber-incident"
+  },
+  "disclosure": {
+    "chapter": "mobile-apps",
+    "title": "05. Verify store disclosures against actual data",
+    "check": "Reconcile the published Data safety form with the release's verified list of data types and recipients.",
+    "citation": "EFF · 2026",
+    "url": "https://www.eff.org/deeplinks/2026/07/developers-beware-ad-libraries-betray-your-users-location-privacy"
+  },
+  "sdk": {
+    "chapter": "mobile-apps",
+    "title": "05. Verify store disclosures against actual data",
+    "check": "Reconcile the published Data safety form with the release's verified list of data types and recipients.",
+    "citation": "EFF · 2026",
+    "url": "https://www.eff.org/deeplinks/2026/07/developers-beware-ad-libraries-betray-your-users-location-privacy"
+  },
+  "versions": {
+    "chapter": "mobile-apps",
+    "title": "27. Offer a voluntary support path",
+    "check": "Check the warning template for a support option that does not require handing over a device.",
+    "citation": "Citizen Lab · 2025",
+    "url": "https://citizenlab.ca/research/a-first-look-at-paragons-proliferating-spyware-operations/"
+  },
+  "notifications": {
+    "chapter": "mobile-apps",
+    "title": "09. Include widgets in privacy reviews",
+    "check": "Check the widget's approved measurement fields for message text and correspondent details.",
+    "citation": "LY Corporation · 2026",
+    "url": "https://www.lycorp.co.jp/ja/privacy-security/announcement/021037/"
+  },
+  "publisher": {
+    "chapter": "apis",
+    "title": "06. Assign responsibility across providers",
+    "check": "Check the payment integration’s incident plan for the team authorized to disconnect it outside business hours.",
+    "citation": "Japan Exchange Group · 2026",
+    "url": "https://www.jpx.co.jp/english/corporate/news/news-releases/0060/20261218-01.html"
+  },
+  "custody": {
+    "chapter": "iot",
+    "title": "37. Plan for physical handover",
+    "check": "Check the latest after-hours access drill for a documented handover time and named key custodian.",
+    "citation": "BleepingComputer · 2017",
+    "url": "https://www.bleepingcomputer.com/news/hardware/botched-firmware-update-bricks-hundreds-of-smart-door-locks/"
+  },
+  "firmware": {
+    "chapter": "apis",
+    "title": "02. Require approval for maintenance changes",
+    "check": "Check the last contractor release ticket for a data owner’s approval of changes to returned fields.",
+    "citation": "emailexpert · 2026",
+    "url": "https://emailexpert.com/sourcenext-final-report-unauthenticated-api-readable-passwords/"
+  },
+  "repair": {
+    "chapter": "apis",
+    "title": "02. Require approval for maintenance changes",
+    "check": "Check the last contractor release ticket for a data owner’s approval of changes to returned fields.",
+    "citation": "emailexpert · 2026",
+    "url": "https://emailexpert.com/sourcenext-final-report-unauthenticated-api-readable-passwords/"
+  },
+  "retirement": {
+    "chapter": "iot",
+    "title": "19. Extend the review to retired services",
+    "check": "Match the service retirement checklist to closure or retention records for each associated cloud store.",
+    "citation": "Toyota · 2023",
+    "url": "https://global.toyota/en/newsroom/corporate/39241625.html"
+  },
+  "support": {
+    "chapter": "iot",
+    "title": "19. Extend the review to retired services",
+    "check": "Match the service retirement checklist to closure or retention records for each associated cloud store.",
+    "citation": "Toyota · 2023",
+    "url": "https://global.toyota/en/newsroom/corporate/39241625.html"
+  },
+  "loss": {
+    "chapter": "machinery",
+    "title": "20. Local evidence may not survive equipment damage",
+    "check": "Inspect retention approvals and a past retrieval record for independently retained, time-aligned operational logs.",
+    "citation": "The Record · 2026",
+    "url": "https://therecord.media/poland-uncovers-critical-infrastructure-attack-hidden"
+  },
+  "continuity": {
+    "chapter": "iot",
+    "title": "26. Separate vendor systems from local operation",
+    "check": "Check the latest continuity exercise for a record of which building functions remained available without vendor services.",
+    "citation": "LOXONE · 2026",
+    "url": "https://security.loxone.com/enus/"
+  },
+  "sourcing": {
+    "chapter": "mobile-apps",
+    "title": "23. Include factory software in procurement",
+    "check": "Check the receiving record for a match between the delivered firmware and an independently approved device baseline.",
+    "citation": "Bitdefender · 2026",
+    "url": "https://www.bitdefender.com/en-us/blog/labs/midnight-mimosa-malware"
+  },
+  "policy": {
+    "chapter": "apis",
+    "title": "08. Include employee-connected tools",
+    "check": "Match a sample of employee-approved work applications to documented business approvals.",
+    "citation": "Vercel · 2026",
+    "url": "https://vercel.com/kb/bulletin/vercel-april-2026-security-incident"
+  },
+  "exceptions": {
+    "chapter": "servers",
+    "title": "37. Confirm effective expiry dates",
+    "check": "Compare the provider’s recorded expiry for each long-lived environment with its approved lifetime.",
+    "citation": "Google Cloud · 2024",
+    "url": "https://cloud.google.com/blog/products/infrastructure/details-of-google-cloud-gcve-incident"
+  },
+  "changes": {
+    "chapter": "machinery",
+    "title": "03. Permission to change a process is different from changing it",
+    "check": "Request the decision record separating access history, approved parameter changes and independent water-quality readings.",
+    "citation": "The Record · 2026",
+    "url": "https://therecord.media/polish-intelligence-warns-hackers-attacked-water-treatment"
+  },
+  "administration": {
+    "chapter": "servers",
+    "title": "05. Assign owners to service accounts",
+    "check": "Compare one production service account’s granted roles with the tasks its named owner approved.",
+    "citation": "Dropbox · 2024",
+    "url": "https://www.sec.gov/Archives/edgar/data/1467623/000146762324000024/may2024exhibit991.htm"
+  },
+  "recertification": {
+    "chapter": "servers",
+    "title": "17. Stage policy changes too",
+    "check": "Check one policy release history for a regional observation period before wider activation.",
+    "citation": "Google Cloud · 2025",
+    "url": "https://status.cloud.google.com/incidents/ow5i3PPK96RduMcb1SsW"
+  },
+  "escalation": {
+    "chapter": "iot",
+    "title": "21. Track the notification decision",
+    "check": "Compare the first confirmed access time and notification decision time with the incident plan’s escalation deadline.",
+    "citation": "TechCrunch · 2026",
+    "url": "https://techcrunch.com/2026/06/03/ultrahuman-says-hackers-accessed-customers-wellness-data-via-internal-tool/"
+  },
+  "fallback": {
+    "chapter": "apis",
+    "title": "29. Plan for emergency disconnection",
+    "check": "Check the continuity plan for a named fallback process for one essential exchange during emergency disconnection.",
+    "citation": "Apify · 2026",
+    "url": "https://blog.apify.com/apify-security-incident-november-2026/"
+  },
+  "renewal": {
+    "chapter": "iot",
+    "title": "19. Extend the review to retired services",
+    "check": "Match the service retirement checklist to closure or retention records for each associated cloud store.",
+    "citation": "Toyota · 2023",
+    "url": "https://global.toyota/en/newsroom/corporate/39241625.html"
+  }
+}
