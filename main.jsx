@@ -30,22 +30,29 @@ if (firebaseHosting && !portable) {
 }
 
 function route() {
-  const hash = location.hash.replace(/^#/, '') || '/'
+  const [path, query = ''] = (location.hash.replace(/^#/, '') || '/').split('?')
+  const hash = path
+  const view = new URLSearchParams(query).get('view')
+  const validView = ['overview', 'assets', 'assessments', 'actions', 'certificates', 'reports', 'learning', 'settings'].includes(view) ? view : 'overview'
   if (hash === '/demo') return { page: 'demo' }
   if (hash === '/sign-in') return { page: 'sign-in' }
   const match = hash.match(/^\/(workspace|local)(?:\/([^/]+)(\/report)?)?$/)
-  if (match) return { page: 'workspace', local: match[1] === 'local', id: match[2] || null, report: Boolean(match[3]) }
+  if (match) return { page: 'workspace', local: match[1] === 'local', view: validView, id: match[2] || null, report: Boolean(match[3]) }
   return { page: 'home' }
 }
 
+function subscribeRoute(listener) {
+  const events = ['hashchange', 'popstate', 'pageshow']
+  events.forEach(event => window.addEventListener(event, listener))
+  return () => {
+    events.forEach(event => window.removeEventListener(event, listener))
+  }
+}
+const routeSnapshot = () => location.hash
 function useRoute() {
-  const [current, setCurrent] = useState(route)
-  useEffect(() => {
-    const change = () => { setCurrent(route()); window.scrollTo(0, 0) }
-    window.addEventListener('hashchange', change)
-    return () => window.removeEventListener('hashchange', change)
-  }, [])
-  return current
+  const hash = React.useSyncExternalStore(subscribeRoute, routeSnapshot)
+  useEffect(() => { window.scrollTo(0, 0) }, [hash])
+  return route()
 }
 
 function load() {
@@ -60,9 +67,9 @@ function load() {
   return empty
 }
 
-function App({ user, setUser, localAccount, connected, online, selected, report, onSelect }) {
+function App({ user, setUser, localAccount, connected, online, selected, report, view, onSelect }) {
   const install = useInstall()
-  const [page, setPage] = useState('overview')
+  const page = view || 'overview'
   const [guidance, setGuidance] = useState(() => {
     try { return { level: 'guided', adapt: true, onboarded: false, ...JSON.parse(localStorage.getItem('hp:guidance') || '{}') } }
     catch { return { level: 'guided', adapt: true, onboarded: false } }
@@ -72,8 +79,13 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     try { localStorage.setItem('hp:guidance', JSON.stringify(value)) } catch { /* Session only */ }
   }
   function navigate(id) {
-    setPage(id)
     if (current) save({ current: null, items })
+    const base = location.hash.startsWith('#/local') ? '#/local' : '#/workspace'
+    const hash = id === 'overview' ? base : `${base}?view=${id}`
+    if (location.hash !== hash) {
+      history.pushState(null, '', hash)
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    }
     window.scrollTo(0, 0)
   }
   const [workspace, setWorkspace] = useState(() => {
@@ -370,7 +382,7 @@ function Root() {
   const account = page.local ? null : user
   const base = page.local ? '#/local' : '#/workspace'
   return <App key={account?.id || 'guest'} connected={connected} online={online} user={account} setUser={setUser}
-    localAccount={page.local && user} selected={page.id || null} report={Boolean(page.report)}
+    localAccount={page.local && user} selected={page.id || null} view={page.view} report={Boolean(page.report)}
     onSelect={(id, report) => { location.hash = id ? `${base}/${id}${report ? '/report' : ''}` : base }}/>
 }
 

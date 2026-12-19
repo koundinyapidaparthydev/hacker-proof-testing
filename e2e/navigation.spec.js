@@ -116,3 +116,19 @@ test('both video guides play inline, pause and close with a transcript', async (
     await expect(page.locator('video')).toHaveCount(0)
   }
 })
+
+test('workspace views survive reload and browser back', async ({ page }) => {
+  await page.goto('/#/local')
+  await openTool(page, 'Settings')
+  await expect(page).toHaveURL(/view=settings$/)
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await openTool(page, 'Action center')
+  await expect(page.getByRole('heading', { name: 'Action center' })).toBeVisible()
+  await expect(page).toHaveURL(/view=actions$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/view=settings$/)
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await fitsScreen(page)
+})

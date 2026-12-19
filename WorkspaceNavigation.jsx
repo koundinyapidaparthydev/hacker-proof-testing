@@ -13,19 +13,25 @@ export const pageName = page => links.find(([id]) => id === page)?.[1] || 'Asses
 export function WorkspaceNavigation({ page, go, children, help, install, account }) {
   const [menu, setMenu] = useState(false)
   const select = id => { go(id); setMenu(false) }
+  React.useEffect(() => {
+    if (!menu) return
+    const close = event => { if (event.key === 'Escape') setMenu(false) }
+    window.addEventListener('keydown', close)
+    return () => window.removeEventListener('keydown', close)
+  }, [menu])
   return <div className="app-layout">
     <aside className={`app-sidebar ${menu ? 'is-open' : ''}`}>
       <div className="side-brand"><button className="brand-button" onClick={() => select('overview')}><span className="brand-mark"><ShieldCheck/></span> HackerProof</button>
         <button className="side-close" aria-label="Close navigation" onClick={() => setMenu(false)}><X/></button></div>
       <div className="side-caption">WORKSPACE</div>
-      <nav aria-label="Workspace" className="side-links">{links.map(([id, name, Icon]) =>
-        <button key={id} aria-current={page === id ? 'page' : undefined} onClick={() => select(id)}><Icon/>{name}</button>)}</nav>
+      <nav aria-label="Workspace"><div className="side-links">{links.map(([id, name, Icon]) =>
+        <button key={id} aria-current={page === id ? 'page' : undefined} onClick={() => select(id)}><Icon/>{name}</button>)}</div>
       <div className="side-bottom"><button onClick={() => {setMenu(false); help()}}><BookOpen/>Methodology</button>
-        <button onClick={() => {setMenu(false); install()}}><Download/>Install app</button></div>
+        <button onClick={() => {setMenu(false); install()}}><Download/>Install app</button></div></nav>
     </aside>
     {menu && <button className="nav-scrim" aria-label="Close navigation" onClick={() => setMenu(false)}/>}
     <div className="app-content">
-      <header className="app-top"><button className="nav-toggle" aria-label="Open navigation" aria-expanded={menu} onClick={() => setMenu(true)}><Menu/></button>
+      <header className="app-top"><button className="nav-toggle" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(true)}><Menu/></button>
         <div className="crumb">Portfolio <ChevronRight/> <strong>{pageName(page)}</strong></div>
         <div className="top-account">{account}</div>
       </header>
