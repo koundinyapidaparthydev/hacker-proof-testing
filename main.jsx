@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  BookOpen, ChevronDown, ChevronRight, Download, FileInput, FileText, Layers3,
-  Monitor, Plus, RefreshCw, Trash2, CircleUserRound, Bell,
+  ArrowLeft, BookOpen, ChevronRight, Download, FileInput, FileText, LayoutDashboard,
+  Menu, Plus, RefreshCw, Trash2, CircleUserRound, Bell,
 } from 'lucide-react'
 import '@fontsource-variable/inter/wght.css'
 import './style.css'
@@ -15,14 +15,15 @@ import { Billing } from './Billing.jsx'
 import { Insights } from './Insights.jsx'
 import { Certificates, Verification } from './Certificates.jsx'
 import { EvidencePlan } from './EvidencePlan.jsx'
-import { grade } from './grading'
-import { Brand, Dialog, ReviewForm, Summary, Controls, Report, assetIcons, cardStatus } from './ui.jsx'
-import { Demo, Landing, SignInPage } from './Landing.jsx'
+import { Brand, Dialog, ReviewForm, Summary, Controls, Report, assetIcons } from './ui.jsx'
+import { Demo, SignInPage } from './Landing.jsx'
+import { Dashboard, GuidePlayer } from './Dashboard.jsx'
 
 const key = 'hackerproof:workspace:v1'
 const empty = { current: null, items: [] }
 const firebaseHosting = import.meta.env.MODE === 'firebase'
-if (firebaseHosting && document.querySelector('link[rel="manifest"]')) {
+const portable = location.protocol === 'file:' || !document.querySelector('link[rel="manifest"]')
+if (firebaseHosting && !portable) {
   import('./firebase-web.js')
 }
 
@@ -30,15 +31,15 @@ function route() {
   const hash = location.hash.replace(/^#/, '') || '/'
   if (hash === '/demo') return { page: 'demo' }
   if (hash === '/sign-in') return { page: 'sign-in' }
-  const match = hash.match(/^\/(workspace|local)(?:\/([^/]+))?$/)
-  if (match) return { page: 'workspace', local: match[1] === 'local', id: match[2] || null }
+  const match = hash.match(/^\/(workspace|local)(?:\/([^/]+)(\/report)?)?$/)
+  if (match) return { page: 'workspace', local: match[1] === 'local', id: match[2] || null, report: Boolean(match[3]) }
   return { page: 'home' }
 }
 
 function useRoute() {
   const [current, setCurrent] = useState(route)
   useEffect(() => {
-    const change = () => setCurrent(route())
+    const change = () => { setCurrent(route()); window.scrollTo(0, 0) }
     window.addEventListener('hashchange', change)
     return () => window.removeEventListener('hashchange', change)
   }, [])
@@ -57,70 +58,7 @@ function load() {
   return empty
 }
 
-function guestCard(item) {
-  const summary = summarize(item)
-  return {
-    ...item,
-    progress: {
-      reviewed: summary.reviewed, total: summary.rows.length, percent: summary.percent,
-      supported: summary.count('supported'), action: summary.count('action'), pending: summary.count('pending'),
-    },
-    grade: grade(item),
-  }
-}
-
-function Dashboard({ items, filter, setFilter, open, reminders }) {
-  const cards = items.map(item => item.records ? guestCard(item) : item)
-  const needsEvidence = item => item.grade === 'U' || Boolean(item.returnReason || item.certificate?.needsUpdate)
-  const inReview = item => cardStatus(item).key === 'pending'
-  const messages = new Map(reminders.map(entry => [entry.id, entry.reminder]))
-  const counts = {
-    all: cards.length,
-    evidence: cards.filter(needsEvidence).length,
-    pending: cards.filter(inReview).length,
-    issued: cards.filter(item => item.certificate?.status === 'valid').length,
-    expiring: reminders.length,
-  }
-  const shown = cards.filter(item => {
-    if (filter === 'evidence') return needsEvidence(item)
-    if (filter === 'pending') return inReview(item)
-    if (filter === 'issued') return item.certificate?.status === 'valid'
-    if (filter === 'expiring') return messages.has(item.id)
-    return true
-  })
-  return <section className="portfolio" aria-label="Asset portfolio">
-    <div className="portfolio-stats">
-      {[
-        ['all', 'Assets', counts.all],
-        ['evidence', 'Need evidence', counts.evidence],
-        ['pending', 'In review', counts.pending],
-        ['issued', 'Certificates', counts.issued],
-        ['expiring', 'Reminders', counts.expiring],
-      ].map(([id, label, value]) =>
-        <button key={id} aria-pressed={filter === id} onClick={() => setFilter(id)}>
-          <strong>{value}</strong><span>{label}</span>
-        </button>)}
-    </div>
-    {!shown.length && <p className="empty">{cards.length ? 'No assets match this filter.' : 'No assessments yet. Add a website, app, hardware group or firewall to start.'}</p>}
-    <div className="picker">{shown.map(item => {
-      const status = cardStatus(item)
-      const Icon = assetIcons[assetType(item)]
-      return <button key={item.id} onClick={() => open(item.id)}>
-        <div>
-          <b>{item.company}</b>
-          <small>{assets[assetType(item)].name} · {item.url}</small>
-          <small>{item.progress ? `${item.progress.reviewed} of ${item.progress.total} reviewed · Grade ${item.grade}` : 'Open to load saved decisions'}</small>
-          {status.key === 'issued' && <small>Expires {new Date(item.certificate.expires).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })} PT</small>}
-          {messages.has(item.id) && <small>{messages.get(item.id)}</small>}
-        </div>
-        <span className={`status-chip ${status.key}`}>{status.label}</span>
-        <Icon/>
-      </button>
-    })}</div>
-  </section>
-}
-
-function App({ user, setUser, connected, online, selected, onSelect }) {
+function App({ user, setUser, localAccount, connected, online, selected, report, onSelect }) {
   const install = useInstall()
   const [workspace, setWorkspace] = useState(() => {
     if (user) return { current: selected, items: [] }
@@ -134,7 +72,7 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
   const [reminders, setReminders] = useState([])
   const [filter, setFilter] = useState('all')
   const [modal, setModal] = useState(() => user && ['return', 'cancel'].includes(new URLSearchParams(location.search).get('billing')) ? 'billing' : null)
-  const [report, setReport] = useState(false)
+  const [query, setQuery] = useState('')
   const [saved, setSaved] = useState('')
   const { current, items } = workspace
   const review = items.find(item => item.id === current && item.records)
@@ -164,7 +102,6 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
   useEffect(() => {
     if (selected === current) return
     close()
-    setReport(false)
     setSaved('')
     const known = user || items.some(item => item.id === selected)
     setWorkspace(previous => ({ ...previous, current: known ? selected : null }))
@@ -214,6 +151,8 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
     perform(async () => {
       if (user) await api(`/api/reviews/${current}/remove`, { version: review.version })
       const remaining = items.filter(item => item.id !== current)
+      setFilter('all')
+      setQuery('')
       save({ current: null, items: remaining })
     })
   }
@@ -228,6 +167,8 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
   function create(item) {
     perform(async () => {
       const added = user ? await api('/api/reviews', { ...item, authorized: true }) : item
+      setFilter('all')
+      setQuery('')
       save({ current: added.id, items: [added, ...items] }, 'Assessment created. Add evidence next.')
     })
   }
@@ -236,18 +177,22 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
       version: review.version, requested: !review.requested,
     })))
   }
-  if (report && review) return <Report review={review} summary={summary} close={() => setReport(false)}/>
+  if (report && review) return <Report review={review} summary={summary} close={() => onSelect(current)}/>
+  const portfolio = () => save({ current: null, items })
+  const tools = <>
+    <button className="plain current" onClick={portfolio}><LayoutDashboard/>Portfolio</button>
+    <button className="plain" onClick={() => setModal('help')}><BookOpen/>Methodology</button>
+    <button className="plain install" onClick={() => setModal('install')}><Download/>{install.installed ? 'Installed' : 'Install app'}</button>
+    {user && <a href="#/local">Open local workspace</a>}
+    {review && <button className="primary" onClick={() => setModal({ create: 'website' })}><Plus/>New assessment</button>}
+  </>
   return <>
-    <header><nav className="between">
+    <header className="workspace-header"><nav aria-label="Workspace">
       <Brand href="#/"/>
-      <button className="plain current" onClick={() => save({ current: null, items })}><Layers3/>Portfolio<ChevronDown/></button>
-      <button className="plain" onClick={() => setModal('help')}><BookOpen/>Methodology</button>
-      <span className="local"><Monitor/>{user ? 'Server' : !online ? 'Offline guest' : !firebaseHosting && !connected
-        ? 'Server unavailable · guest workspace'
-        : 'Local only'}</span>
-      <button className="plain install" onClick={() => setModal('install')}><Download/>{install.installed ? 'Installed' : 'Install app'}</button>
-      {connected && <button className="plain" onClick={() => user ? setModal('account') : location.hash = '#/sign-in'}><CircleUserRound/>{user ? 'Account' : 'Sign in'}</button>}
-      <button className="primary" onClick={() => setModal({ create: 'website' })}><Plus/>New assessment</button>
+      <div className="desktop-tools">{tools}</div>
+      {localAccount ? <a href="#/workspace">Account workspace</a> :
+        connected && <button className="account-button" onClick={() => user ? setModal('account') : location.hash = '#/sign-in'}><CircleUserRound/>{user ? 'Account' : 'Sign in'}</button>}
+      <button className="menu-trigger" aria-label="Menu" aria-haspopup="dialog" onClick={() => setModal('menu')}><Menu/></button>
     </nav></header>
     <main>
       {user && <section className="workspace-bar">
@@ -257,36 +202,25 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
         {user.role === 'admin' && <button onClick={() => setModal('admin')}>Admin · {queue.length}</button>}
         <button onClick={() => setModal('billing')}>Billing</button>
       </section>}
-      {!user && (!online || !connected) && <p role="status">{!online
+      {!user && (!online || (!firebaseHosting && !connected && !portable)) && <p role="status">{!online
         ? 'You are offline. Guest reviews stay in this browser.'
-        : firebaseHosting
-          ? 'Guest workspace. Reviews are saved only in this browser. No account sync or certificate issuance.'
-          : 'The account server is unavailable. Guest reviews stay in this browser. Sign-in and live verification need the Node workspace.'}</p>}
+        : 'The account server is unavailable. Guest reviews stay in this browser. Sign-in and live verification need the Node workspace.'}</p>}
       {error && !modal && <p role="alert">{error}</p>}
-      {saved && <p role="status">{saved}</p>}
+      {saved && <p className="save-status" role="status">{saved}</p>}
       {!ready && !error && <p>Loading assessments…</p>}
       {storageError && <p role="alert">Browser storage unavailable. Your latest changes are temporary. Print a report before leaving.</p>}
-      {!current && ready && <Dashboard items={items} filter={filter} setFilter={setFilter}
-        reminders={pending} open={id => save({ current: id, items })}/>}
-      {!current && ready && !items.length && <section className="start between" aria-label="Start a review">
-        <div><strong>Start your own review</strong>
-          <small>Choose a link or label. No live tests or device access.</small>
-        </div>
-        <div className="asset-grid">{Object.entries(assets).map(([type, item]) => {
-          const Icon = assetIcons[type]
-          return <button key={type} onClick={() => setModal({ create: type })}><Icon/>{item.name}</button>
-        })}</div>
-      </section>}
+      {!current && ready && <Dashboard items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
+        user={user} temporary={storageError} reminders={pending} setModal={setModal} open={id => save({ current: id, items })}/>}
       {current && !review && ready && listing && <p>Loading {listing.company}…</p>}
       {review && <><div className="intro between">
         <div>
-          <button className="plain" onClick={() => save({ current: null, items })}>Back to portfolio</button>
+          <button className="plain back" onClick={portfolio}><ArrowLeft/>Back to portfolio</button>
           <div className="title"><h1>{review.company}</h1></div>
           <div className="subtitle"><AssetIcon/>{review.url}<span/>{asset.name} assessment</div>
         </div>
         <div className="actions">
           {!readonly && <button onClick={() => setModal('evidence')}><FileInput/>Import evidence</button>}
-          <button onClick={() => { setReport(true); window.scrollTo(0, 0) }}><FileText/>View report</button>
+          <button className="primary" onClick={() => onSelect(current, true)}><FileText/>View report</button>
         </div>
       </div>
       <Summary summary={summary}/>
@@ -305,6 +239,10 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
       </div>
       </>}
     </main>
+    {modal === 'menu' && <Dialog title="Workspace" onClose={close}>
+      <div className="mobile-tools">{tools}</div>
+    </Dialog>}
+    {modal?.guide && <GuidePlayer guide={modal.guide} close={close}/>}
     {modal === 'account' && <Dialog title="Account" onClose={close}>
       <Account user={user} api={api} onLogout={() => { setUser(null); location.hash = '#/' }}/>
     </Dialog>}
@@ -356,7 +294,7 @@ function App({ user, setUser, connected, online, selected, onSelect }) {
       <footer><button onClick={close}>Cancel</button><button className="danger" onClick={remove}>Delete assessment</button></footer>
     </Dialog>}
     {modal === 'help' && <Dialog title="How the review works" onClose={close}>
-      <p>Choose a website, mobile app, hardware group or firewall. Compare existing, authorized documentation to each question. The product page demo uses fictional records that never enter this workspace.</p>
+      <p>Choose a website, mobile app, hardware group or firewall. Compare existing, authorized documentation to each question.</p>
       <p>Links and asset names are labels only. No targets are contacted, devices inspected or configurations collected. Installing the app adds offline access, not live testing.</p>
       <p><b>Supported:</b> You reviewed evidence that supports the control.<br/>
         <b>Needs action:</b> You documented an issue to follow up.<br/>
@@ -385,8 +323,7 @@ function Root() {
   }, [])
   useEffect(() => {
     if (firebaseHosting) return
-    if (verify || location.protocol === 'file:' || !document.querySelector('link[rel="manifest"]') ||
-        location.pathname.endsWith('/hackerproof.html')) { connect(false); return }
+    if (verify || portable) { connect(false); return }
     const endSession = () => setUser(null)
     window.addEventListener('hp-session-ended', endSession)
     request('/api/session').then(result => { setUser(result.user); connect(true) }).catch(() => connect(false))
@@ -396,11 +333,11 @@ function Root() {
     <header className="site-header"><nav className="between"><Brand href="./"/></nav></header>
     <main className="sign-page">
       <section className="preview-card">
-        <p className="eyebrow">Guest preview</p>
+        <p className="eyebrow">Local workspace</p>
         <h1>{verify ? 'Live certificate verification' : 'Account sign-in'} is unavailable on this guest site.</h1>
         <p>{verify ? 'Use the original verification link from the issuer to check the current status.'
-          : 'You can try the demo or save reviews in this browser without an account.'}</p>
-        <a className="primary" href="./">Return to HackerProof</a>
+          : 'You can save reviews in this browser without an account.'}</p>
+        <a className="primary" href={verify ? './' : '#/'}>Return to HackerProof</a>
       </section>
     </main>
   </>
@@ -408,13 +345,11 @@ function Root() {
   if (connected === null) return <main><p>Opening HackerProof…</p></main>
   if (page.page === 'demo') return <Demo/>
   if (page.page === 'sign-in') return <SignInPage connected={connected} user={user} onLogin={setUser}/>
-  if (page.page === 'workspace' || (user && ['return', 'cancel'].includes(new URLSearchParams(location.search).get('billing')))) {
-    const account = page.local ? null : user
-    const base = page.local ? '#/local' : '#/workspace'
-    return <App key={account?.id || 'guest'} connected={connected} online={online} user={account} setUser={setUser}
-      selected={page.id || null} onSelect={id => { location.hash = id ? `${base}/${id}` : base }}/>
-  }
-  return <Landing connected={connected} online={online} user={user} signedIn={Boolean(user)}/>
+  const account = page.local ? null : user
+  const base = page.local ? '#/local' : '#/workspace'
+  return <App key={account?.id || 'guest'} connected={connected} online={online} user={account} setUser={setUser}
+    localAccount={page.local && user} selected={page.id || null} report={Boolean(page.report)}
+    onSelect={(id, report) => { location.hash = id ? `${base}/${id}${report ? '/report' : ''}` : base }}/>
 }
 
 createRoot(document.getElementById('root')).render(<Root/>)

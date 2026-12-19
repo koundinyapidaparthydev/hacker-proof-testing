@@ -6,7 +6,7 @@ const output = firebase ? 'dist-firebase' : 'dist'
 
 // Vite has already inlined scripts, fonts and styles. Keep a separate copy
 // without manifest/icon requests so the portable file works by itself.
-const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">`
+const policy = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; media-src data:; worker-src 'self'; manifest-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">`
 const notices = ['react', 'react-dom', 'scheduler', 'lucide-react', '@fontsource-variable/inter', 'vite']
   .map(name => `${name}\n${readFileSync(`node_modules/${name}/LICENSE${name === 'vite' ? '.md' : ''}`, 'utf8')}`)
   .join('\n\n').replaceAll('&', '&amp;').replaceAll('<', '&lt;')

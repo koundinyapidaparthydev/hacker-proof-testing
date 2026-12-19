@@ -1,0 +1,68 @@
+import { randomUUID } from 'node:crypto'
+import { test, expect, button, portfolio, start, press, noDemo, fitsScreen, createAssessment, decide } from './workspace.js'
+
+async function authenticate(page, email, password, register = false) {
+  await page.goto('/#/sign-in')
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible()
+  await noDemo(page)
+  if (register) await press(button(page, 'Create account'))
+  await page.getByLabel('Email').fill(email)
+  await page.getByLabel('Password').fill(password)
+  const endpoint = register ? '/api/register' : '/api/login'
+  const submission = page.waitForResponse(endpoint)
+  await press(button(page, register ? 'Register' : 'Sign in'))
+  const response = await submission
+  expect(response.status(), `${endpoint} must accept a same-origin browser submission`).toBe(200)
+  await expect(page.getByText(email, { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Assessment dashboard' })).toBeVisible()
+  await fitsScreen(page)
+}
+
+test('account records survive sign-out without replacing or importing guest data', async ({ page }) => {
+  const email = `${randomUUID()}@example.test`
+  const password = randomUUID()
+  await page.goto('/#/local')
+  await createAssessment(page, 'Guest only', 'Hardware', 'Devices')
+  await authenticate(page, email, password, true)
+  await expect(start(page)).toContainText('Start your first assessment')
+  await createAssessment(page, 'Account only', 'Mobile app', 'https://apps.apple.com/us/app/id123456789')
+  await decide(page, /Permission requests/, 'Supported', 'Account evidence')
+  await page.goto('/#/local')
+  await expect(portfolio(page)).toContainText('Guest only')
+  await expect(portfolio(page)).not.toContainText('Account only')
+  await page.goto('/#/workspace')
+  await expect(portfolio(page)).toContainText('Account only')
+  await expect(portfolio(page)).not.toContainText('Guest only')
+  await press(button(page, 'Account'))
+  await press(button(page, 'Sign out'))
+  await expect(portfolio(page)).toContainText('Guest only')
+  await expect(portfolio(page)).not.toContainText('Account only')
+  await page.reload()
+  await expect(button(page, 'Sign in')).toBeVisible()
+  await authenticate(page, email, password)
+  await press(button(portfolio(page), /Account only/))
+  await press(button(page, 'View report'))
+  await expect(page.getByRole('article')).toContainText('Account evidence')
+})
+
+test('account-only analysis, review consent and sandbox subscription cancellation', async ({ page }) => {
+  await authenticate(page, `${randomUUID()}@example.test`, randomUUID(), true)
+  await createAssessment(page, 'Hosted review', 'Website', 'hosted.example')
+  await press(button(page, 'Collection & analysis'))
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Evidence collection · Off')
+  await press(button(dialog, 'Summarize evidence'))
+  await expect(dialog).toContainText('Checklist rules · not AI')
+  await expect(dialog).toContainText('Multi-factor authentication')
+  await press(button(dialog, 'Close'))
+  await press(button(page, 'Request certificate review'))
+  await press(button(dialog, 'Share and request'))
+  await press(button(page, 'Withdraw review request'))
+  await press(button(dialog, 'Withdraw'))
+  await expect(button(page, 'Request certificate review')).toBeVisible()
+  await press(button(page, 'Billing'))
+  await expect(dialog).toContainText('Local sandbox')
+  await press(button(dialog, /USD\/month/))
+  await press(button(dialog, 'Cancel simulated subscription'))
+  await expect(button(dialog, /USD\/month/)).toContainText('Canceled')
+})

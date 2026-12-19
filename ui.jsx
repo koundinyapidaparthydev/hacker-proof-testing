@@ -72,7 +72,7 @@ export function ScopeFields({ initialType }) {
         })}
       </div>
     </fieldset>
-    <label>Company name<input required name="company" maxLength="90" placeholder="Acme Studio"/></label>
+    <label>Company name<input required name="company" maxLength="90" placeholder="Company or organization"/></label>
     <label>{asset.field}<input required name="site" maxLength={link ? 4096 : 80} placeholder={asset.placeholder}
       autoCapitalize="none" autoComplete="off" spellCheck="false" inputMode={link ? 'url' : 'text'}
       value={input} onChange={e => setInput(e.target.value)}/></label>

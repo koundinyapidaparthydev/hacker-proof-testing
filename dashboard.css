@@ -1,0 +1,232 @@
+.workspace-header nav, .desktop-tools, .mobile-tools, .dashboard-title span, .dashboard-note {
+  display: flex;
+  align-items: center;
+}
+.workspace-header nav { height: 74px; gap: 16px; flex-wrap: nowrap }
+.workspace-header nav::before { display: none }
+.workspace-header nav .brand { margin: 0; padding-right: 29px; border-right: 1px solid var(--line); gap: 7px }
+.workspace-header .brand svg { fill: #087e70; color: #087e70 }
+.workspace-header .brand svg path:last-child { stroke: white; stroke-width: 2.5 }
+.desktop-tools { flex: 1; gap: 9px }
+.desktop-tools .plain, .mobile-tools .plain { font-size: 14px; padding-inline: 14px; color: #4e6277; gap: 8px }
+.desktop-tools .current, .mobile-tools .current { color: #066f61; background: #e7f6f2 }
+.desktop-tools .install { margin-left: auto }
+.workspace-header nav a:not(.brand), .mobile-tools a, .site-header a:not(.brand) {
+  color: var(--accent); font-weight: 600; text-decoration: none; font-size: 13px;
+}
+.workspace-header nav a:not(.brand):hover, .mobile-tools a:hover, .site-header a:not(.brand):hover { text-decoration: underline }
+.account-button { font-size: 14px; color: var(--navy) }
+.menu-trigger { display: none }
+.mobile-tools { flex-direction: column; align-items: stretch; margin-top: 12px; gap: 6px }
+.mobile-tools > * { justify-content: flex-start; min-height: 46px }
+.mobile-tools a { display: flex; align-items: center; padding-left: 14px }
+.dashboard { padding: 40px 0 26px }
+.dashboard-title { margin-bottom: 28px }
+.dashboard-title h1 { font-weight: 700; font-size: clamp(28px, 3vw, 36px); letter-spacing: -.045em }
+.dashboard-title span { color: #53697b; gap: 7px; margin-top: 9px; font-size: 14px }
+.dashboard-title i { border-radius: 50%; background: #96a5b3; width: 3px; height: 3px; margin: 0 2px }
+.dashboard-title .primary {
+  height: 46px; padding: 0 18px; font-weight: 600; font-size: 14px; background: var(--accent);
+  box-shadow: 0 2px 3px #004b3a1f, inset 0 0 0 1px #004b3a26;
+}
+.dashboard-title .primary:hover { background: #08685e }
+.dashboard-title .primary svg { width: 20px; height: 20px }
+.start-panel {
+  /* Keep focus restoration from scrolling the cropped illustration into view. */
+  position: relative; overflow: clip; border-radius: 20px; isolation: isolate;
+  background: radial-gradient(ellipse at 70% 0%, #11595388, transparent 63%), linear-gradient(108deg, #0e2535 15%, #0b3941 75%, #10534f);
+  color: white; padding: clamp(32px, 4vw, 52px) clamp(26px, 4vw, 48px);
+  box-shadow: 0 5px 15px #15334109;
+}
+.start-panel img {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 45%; z-index: -1;
+  mask-image: linear-gradient(90deg, transparent, black 25%); pointer-events: none;
+}
+.start-panel h2 { font-size: clamp(24px, 2.5vw, 30px); line-height: 1.25; letter-spacing: -.04em; font-weight: 650 }
+.start-panel p { color: #cce0e6; margin: 11px 0 30px; font-size: 16px; line-height: 1.55; max-width: 46ch }
+.start-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 59% }
+.start-options button {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; position: relative;
+  text-align: left; height: 100px; padding: 16px; font-size: 15px; font-weight: 600; border: 1px solid #c8fff441;
+  border-radius: 13px; background: #d3f9ff10; color: white; transition: background .18s, border-color .18s, transform .18s;
+}
+.start-options button:hover, .start-options button:focus-visible { background: #b0ffed20; border-color: #7df2da; transform: translateY(-3px) }
+.start-options button:active { transform: translateY(0) }
+.start-options svg:first-child { width: 27px; height: 27px; color: #77f0d3 }
+.start-options svg:last-child { position: absolute; top: 15px; right: 13px; color: #b3d8d9 }
+.dashboard h2:not(.start-panel h2) { font-size: 22px; letter-spacing: -.035em; font-weight: 660 }
+.guides { margin-top: 34px }
+.guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px }
+.guide-grid button {
+  height: auto; display: grid; grid-template-columns: 36% 1fr; gap: 21px; padding: 13px 24px 13px 13px;
+  border-radius: 16px; text-align: left; box-shadow: 0 2px 5px #142b4305;
+}
+.guide-grid button:hover { border-color: #92bdb7; background: white; box-shadow: 0 4px 12px #14383010 }
+.guide-art {
+  position: relative; border-radius: 10px; overflow: clip; align-self: stretch; width: 100%; min-height: 106px;
+  background: radial-gradient(#fff3 1px, transparent 1px) 0 0/14px 14px, linear-gradient(125deg, #0c424d, #2eafa0);
+}
+.guide-art.review { background: radial-gradient(#fff3 1px, transparent 1px) 0 0/14px 14px, linear-gradient(125deg, #322f63, #8e80dd) }
+.guide-art > svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.guide-art span {
+  position: absolute; display: grid; place-items: center; left: 12%; top: 50%; transform: translateY(-50%);
+  background: #fff; width: 42px; height: 42px; color: var(--navy); border-radius: 50%;
+  box-shadow: 0 3px 16px #001a3959; transition: scale .18s;
+}
+.guide-art span svg { fill: currentColor; margin-left: 2px }
+.guide-grid button:hover .guide-art span { scale: 1.07 }
+.guide-info { display: grid; justify-items: start; gap: 4px; padding-block: 4px }
+.guide-info strong, .asset-name strong { font-size: 16px; letter-spacing: -.3px; font-weight: 660 }
+.guide-info small { font-size: 14px; color: #546778 }
+.guide-info > span { margin-top: 5px; font-size: 12px; color: #536579; font-variant-numeric: tabular-nums }
+dialog:has(video) { width: min(770px, 96%) }
+dialog video { display: block; width: 100%; aspect-ratio: 16/9; border-radius: 10px; background: #102534; margin: 16px auto 10px }
+#guide-text { margin: 8px 0 0 }
+.dashboard-note { margin: 30px auto 0; justify-content: center; font-size: 13px; color: #5a6e82; gap: 7px }
+.dashboard-note svg { color: var(--accent) }
+.portfolio-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px }
+.portfolio-stats.server { grid-template-columns: repeat(6, 1fr) }
+.portfolio-stats button {
+  display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; padding: 14px 20px; border-radius: 14px;
+  height: auto; text-align: left; font-size: 14px; font-weight: 510; color: #52657a;
+}
+.portfolio-stats svg { grid-area: 1/2; width: 21px; height: 21px }
+.portfolio-stats strong { color: var(--navy); font-size: 28px; font-weight: 650 }
+.portfolio-stats button span { grid-column: 1/-1 }
+.portfolio-stats button[aria-pressed=true] { background: var(--navy); border-color: var(--navy); color: #d6e7ee }
+.portfolio-stats button[aria-pressed=true] strong { color: white }
+.portfolio-stats button[aria-pressed=true] svg { color: #79f3d8 }
+.portfolio-toolbar { margin: 29px 0 14px }
+.portfolio .empty { padding: 35px; border: 1px dashed #c5d2db; border-radius: 13px }
+.empty button { margin: 14px auto 0 }
+.asset-list { display: grid; gap: 9px }
+.asset-list button {
+  height: auto; border-radius: 13px; display: grid; text-align: left; padding: 20px;
+  grid-template-columns: auto 1fr 23% 21% auto; gap: 16px; overflow-wrap: anywhere;
+}
+.asset-list button:hover { background: #f6fffd; border-color: #a1cfc5 }
+.asset-symbol { display: grid; place-items: center; color: var(--accent); background: #e6f7f2; width: 45px; height: 45px; border-radius: 12px }
+.asset-symbol svg { width: 23px; height: 23px }
+.asset-list small { margin-top: 2px; font-size: 13px }
+.asset-list progress { display: block; margin-top: 8px; width: 100%; height: 6px; border: none; appearance: none; background: #e5ecf1; border-radius: 10px; overflow: hidden }
+.asset-list progress::-webkit-progress-bar { background: #e5ecf1 }
+.asset-list progress::-webkit-progress-value { background: var(--accent) }
+.asset-list progress::-moz-progress-bar { background: var(--accent) }
+.status-chip { background: #edf3f7; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 600; justify-self: center }
+.status-chip.evidence, .status-chip.returned, .status-chip.expired, .status-chip.revoked { background: #fff4de; color: #854508 }
+.status-chip.issued, .status-chip.ready { background: #e0f7ef; color: #08745c }
+.back.plain { padding: 0; color: var(--accent); margin-bottom: 6px }
+.save-status { margin-bottom: -22px; color: #086357; font-size: 13px }
+@media (max-width: 1210px) {
+  .desktop-tools:has(a) .primary { display: none }
+}
+@media (max-width: 1100px) {
+  .workspace-header nav { gap: 10px }
+  .desktop-tools .plain { padding-inline: 9px; font-size: 13px }
+  .start-options { width: 64% }
+  .start-options button { padding: 13px; height: 93px; font-size: 14px }
+  .guide-grid { gap: 15px }
+  .guide-grid button { gap: 15px; padding: 11px }
+  .portfolio-stats.server { grid-template-columns: repeat(3, 1fr) }
+}
+@media (max-width: 980px) {
+  .workspace-header nav { height: 65px; padding: 0 }
+  .workspace-header nav .brand { margin-right: auto; border: none; padding: 0; font-size: 19px }
+  .desktop-tools { display: none }
+  .menu-trigger { display: flex; width: 44px; height: 44px; border: none; padding: 0; background: none; box-shadow: none }
+  .menu-trigger svg { width: 23px; height: 23px }
+  .dashboard { padding-top: 28px }
+  .start-options { width: 68%; gap: 8px }
+  .start-panel img { right: -5% }
+  .start-panel p { max-width: 60% }
+  .guide-grid button { grid-template-columns: 33% 1fr }
+  .guide-info small { font-size: 13px }
+  .guide-art span { width: 36px; height: 36px }
+  .portfolio-stats { gap: 9px }
+  .portfolio-stats button { padding: 12px 14px; font-size: 13px }
+  .asset-list button { gap: 11px; padding: 15px }
+  .save-status { margin-bottom: -10px }
+}
+@media (max-width: 760px) {
+  .dashboard-title { margin-bottom: 21px }
+  .dashboard-title span { font-size: 13px }
+  .start-panel { padding: 24px }
+  .start-options { width: 100% }
+  .start-options button { height: 86px; background: #20434d }
+  .start-panel img { width: auto; height: calc(100% - 110px); right: 2%; top: 0; transform: none }
+  .start-panel p { font-size: 14px; margin: 8px 0 23px }
+  .guide-grid { grid-template-columns: 1fr; gap: 11px; margin-top: 11px }
+  .guide-grid button { grid-template-columns: min(33%, 180px) 1fr }
+  .guide-art { min-height: 94px }
+  .guides { margin-top: 24px }
+  .guide-info { gap: 2px }
+  .guide-info > span { margin-top: 2px }
+  .portfolio-stats { grid-template-columns: repeat(2, 1fr) }
+  .portfolio-stats button { padding: 10px 14px }
+  .portfolio-stats button strong { font-size: 23px }
+  .asset-list button { grid-template-columns: auto minmax(0, 1fr) auto; gap: 9px 12px }
+  .asset-name { grid-column: 2 }
+  .asset-progress { grid-column: 2 }
+  .status-chip { grid-column: 2; justify-self: start }
+  .asset-list .go { grid-area: 1/3 }
+  .asset-list small { font-size: 12px }
+  .asset-list progress { max-width: 240px }
+  .asset-symbol { width: 36px; height: 36px }
+  .asset-symbol svg { width: 19px; height: 19px }
+}
+@media (max-width: 570px) {
+  .workspace-header nav { height: 62px; gap: 7px }
+  .workspace-header nav .brand { font-size: 17px; gap: 4px }
+  .account-button { font-size: 13px; gap: 5px; padding-inline: 10px; height: 42px }
+  .menu-trigger { margin-right: -8px }
+  .dashboard { padding-top: 22px }
+  .dashboard-title { flex-direction: column; align-items: stretch; gap: 16px; margin-bottom: 16px }
+  .dashboard-title span { margin-top: 5px; font-size: 12px; gap: 5px }
+  .dashboard-title h1 { font-size: clamp(24px, 7vw, 29px) }
+  .dashboard-title .primary { height: 45px }
+  .start-panel { padding: 21px 18px 18px; border-radius: 16px }
+  .start-panel h2 { max-width: 58%; font-size: 22px }
+  .start-panel p { font-size: 13px; line-height: 1.5; max-width: 63%; margin: 8px 0 19px }
+  .start-panel img { height: calc(100% - 124px); right: -5% }
+  .start-options { grid-template-columns: 1fr 1fr }
+  .start-options button {
+    flex-direction: row; justify-content: flex-start; align-items: center; padding: 0 11px; font-size: 13px;
+    gap: 8px; height: 53px; border-radius: 10px; background: #ffffff10;
+  }
+  .start-options svg:first-child { width: 20px; height: 20px }
+  .start-options svg:last-child { position: static; margin-left: auto; width: 14px; height: 14px }
+  .dashboard h2:not(.start-panel h2) { font-size: 19px }
+  .guide-grid button { gap: 12px; padding: 10px; border-radius: 13px }
+  .guide-info strong { font-size: 15px }
+  .guide-info small { font-size: 12px }
+  .guide-art > svg { width: 122%; left: -11% }
+  .guide-art span { width: 32px; height: 32px; left: 8% }
+  .guide-art span svg { width: 14px; height: 14px }
+  .dashboard-note { font-size: 12px; align-items: flex-start; margin-top: 20px }
+  .portfolio-toolbar { flex-wrap: wrap; margin: 20px 0 12px }
+  .portfolio-toolbar .filters { width: 100% }
+  .filters input { height: 44px; font-size: 16px }
+  .filters svg { top: 13px }
+  .filters select { height: 44px }
+  .portfolio-stats.server { grid-template-columns: repeat(2, 1fr) }
+  .asset-list button { padding: 13px }
+  .intro .actions button, .report button, footer button, .square { min-height: 44px }
+  .back.plain { margin-bottom: 2px }
+}
+@media (max-width: 460px) {
+  .start-panel img { height: auto; width: 68%; right: -15%; top: 27%; transform: translateY(-50%) }
+}
+@media (max-width: 380px) {
+  .start-options button { padding-inline: 9px; gap: 6px }
+  .start-options svg:last-child, .account-button svg { display: none }
+  .workspace-header nav a:not(.brand) { width: min-content; font-size: 12px; line-height: 1.25 }
+  .guide-grid button { grid-template-columns: 30% 1fr }
+  .start-panel h2 { font-size: 20px; max-width: 68% }
+  .start-panel img { top: 29% }
+  .intro .actions button { padding-inline: 5px }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important }
+  .start-options button:hover, .start-options button:focus-visible { transform: none }
+  .guide-grid button:hover .guide-art span { scale: 1 }
+}

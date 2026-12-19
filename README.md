@@ -12,13 +12,17 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:4180/**. Keep the process running. The first screen is the product page: **Try demo**, **Sign in** and **Open local workspace**. The demo uses fictional in-memory records and never writes to an account. The server listens on loopback only. `PORT` changes the port. `HP_DATA_DIR` selects the private directory for `workspace.sqlite` and any evidence inbox (default `.hackerproof`); keep it outside `dist/` and any other publicly served folder. The archive includes a prebuilt `dist/` but no accounts, database, dependencies or settings.
+Open **http://localhost:4180/**. Both `/` and `#/` open the assessment dashboard, showing your saved browser assessments or, when signed in, your account portfolio. Select **New assessment** to start or **Sign in** to use the server. On narrow screens, **Menu** contains **Portfolio**, **Methodology** and **Install app**.
+
+The separate practice route is **http://localhost:4180/#/demo** (append `#/demo` to any build’s address). It has no dashboard link. Its fictional records exist only in memory. Use **View sample report**, **Reset** or **Exit demo** without changing your assessments.
+
+Keep the process running. The server listens on loopback only. `PORT` changes the port. `HP_DATA_DIR` selects the private directory for `workspace.sqlite` and any evidence inbox (default `.hackerproof`); keep it outside `dist/` and any other publicly served folder. The archive includes a prebuilt `dist/` but no accounts, database, dependencies or settings.
 
 ### Firebase Spark preview (guest only)
 
 The Firebase project is `hacker-proof-7ba1a`, not the separate `hackerproof` Google Cloud project. Keep Spark with no billing account linked. Use **Firebase Hosting**, not App Hosting. Do not upgrade to Blaze. The CLI configuration targets only `dist-firebase/`, which is separate from the Node server's `dist/`. Never put data, credentials or inbox files under either build folder.
 
-After `npm ci`, run `npm run build:firebase` then `npm run preview:firebase`. Open `http://127.0.0.1:4183/`. These commands do not publish anything. This build initializes the registered Firebase web app with its public identifiers, without Analytics, API keys or data collection. It serves the interactive demo, browser-only portfolio, evidence import, private reports and offline installation. Guest data stays in the browser.
+After `npm ci`, run `npm run build:firebase` then `npm run preview:firebase`. Open `http://127.0.0.1:4183/`. These commands do not publish anything. This build initializes the registered Firebase web app with its public identifiers, without Analytics, API keys or data collection. It opens the browser-only dashboard and includes evidence import, video guides, private reports and offline installation. Guest data stays in the browser.
 
 Firebase Hosting does not run Express or SQLite. The preview makes no account API requests. Account sign-in, cloud data, reviewer decisions, billing, issuance and live verification are not connected on this target. Web app registration does not authorize deployment. No paid APIs, functions or backend rewrites are configured.
 
@@ -56,7 +60,7 @@ Extract the entire ZIP. From the folder containing `launch.py`, run **one** comm
 
 Use Python 3.8+; no package installs or internet connection are needed. Open **http://localhost:4179/** on the same computer, leave that terminal running during setup, and select **Install app**. The launcher only serves the built files on loopback. Press Ctrl+C to stop; run the same command to serve again. If the port is busy, use the portable file instead.
 
-**No server or Python:** open `dist/hackerproof.html` directly in a modern browser. It includes all scripts, styles and fonts. This file is also available from **Install app → Download portable HTML** on the production site. It does not include saved data and cannot install itself. File storage varies by browser and file location.
+**No server or Python:** open `dist/hackerproof.html` directly in a modern browser. It includes all scripts, styles, fonts and video guides. This file is also available from **Install app → Download portable HTML** on the built site. It does not include saved data and cannot install itself. File storage varies by browser and file location.
 
 ### Installation and offline use
 
@@ -72,10 +76,12 @@ Use the same profile, protocol, host and port for consistent guest persistence. 
 
 ## Work with assessments
 
-1. Open **Try demo** for fictional Northstar Commerce, or **Open local workspace** for an empty browser workspace. Sign in for an empty account workspace. Choose **New assessment**, select an asset and enter a redacted company name. Website URLs are reduced to an HTTP(S) origin. Direct HTTPS `apps.apple.com` and `play.google.com/store/apps/details` links are normalized to the store and app ID, without tracking details. Use only nicknames for hardware and firewalls.
-2. Open a control. Review the suggested documentation separately and record a redacted reference or a reason for follow-up. Use **Unreviewed** when you don't know.
+1. Select an asset shortcut on the empty dashboard or choose **New assessment**. Enter a redacted company name. Website URLs are reduced to an HTTP(S) origin. Direct HTTPS `apps.apple.com` and `play.google.com/store/apps/details` links are normalized to the store and app ID, without tracking details. Use only nicknames for hardware and firewalls.
+2. Choose **Review next** or open a control. Review the suggested documentation separately and record a redacted reference or a reason for follow-up. Use **Unreviewed** when you don't know. Expand **Evidence plan** for the full list of outstanding decisions.
 3. **Action plan** sorts documented follow-ups by suggested priority, not measured severity. Save a new decision after reviewing updated evidence.
-4. **View report → Print / Save PDF** exports the current decisions, notes, action plan and outstanding requests. Use **Portfolio** to switch between reviews. While signed in, **Open local workspace** opens a separate browser-only portfolio (`#/local`); **Account workspace** returns to the server portfolio (`#/workspace`).
+4. **View report → Print / Save PDF** exports the current decisions, notes, action plan and outstanding requests. Browser Back returns to the review. Use **Back to portfolio** to search by company, label or asset type, or select a status count to filter assessments. While signed in, **Open local workspace** opens a separate browser-only portfolio (`#/local`); **Account workspace** returns to the server portfolio (`#/workspace`).
+
+**Video guides:** Select **Create an assessment** or **Review evidence** on the dashboard. Each silent 16-second animation includes a written walkthrough, inline playback controls and an MP4 (H.264) plus WebM (VP9) version embedded in the app. No video host or network connection is needed after installation. With reduced motion enabled, use the native play button to start.
 
 Progress is supported plus needs action, divided by all controls (12 website, 8 each for mobile, hardware or firewall). A review can be 100% complete even when every control needs action. This custom checklist is not a security score, certification or compliance framework.
 

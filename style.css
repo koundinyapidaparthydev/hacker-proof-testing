@@ -34,7 +34,7 @@ button {
 }
 button:hover { background: #eef3f6 }
 button:disabled { opacity: .52; cursor: not-allowed }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible {
   outline: 3px solid #36b8aa;
   outline-offset: 1px;
 }
@@ -58,7 +58,7 @@ nav .brand { padding-right: 30px; margin-right: 10px; border-right: 1px solid va
 .intro { margin: 38px 0 27px }
 .intro button { flex: none }
 .actions { display: flex; gap: 10px; flex: none }
-.actions button:first-child, .install, .download { color: var(--accent) }
+.actions button:first-child:not(.primary), .install, .download { color: var(--accent) }
 .intro > div, .title, .report, .picker button { min-width: 0; overflow-wrap: anywhere }
 h1 { font-size: clamp(26px, 3vw, 33px); font-weight: 680; letter-spacing: -1.2px; line-height: 1.22 }
 .title { gap: 13px }
@@ -151,14 +151,6 @@ label { margin: 18px 0 }
 label input:not([type=radio],[type=checkbox]), textarea { display: block; margin-top: 6px; resize: vertical }
 fieldset { padding: 0; margin: 20px 0; border: none }
 .asset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px }
-.start {
-  background: #e9f6f3; border: 1px solid #cce7df; padding: 18px 22px; margin-top: 26px; border-radius: 14px;
-}
-.start strong { font-size: 16px; letter-spacing: -.35px }
-.start small { color: #416662; margin-top: 2px }
-.start button { border-color: #c6e0d9; padding: 0 12px; white-space: nowrap }
-.start button:hover { background: #f6fffb; border-color: var(--accent) }
-.start svg { color: var(--accent) }
 .asset {
   display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 0;
   padding: 13px 2px; border: 1px solid var(--line); border-radius: 10px;
@@ -214,8 +206,6 @@ article h1 { margin-top: 22px }
   .filters input { width: 185px }
 }
 @media (max-width: 880px) {
-  .start { display: block; padding: 14px; margin-top: 16px }
-  .start .asset-grid { margin-top: 12px }
   nav { flex-wrap: wrap; height: auto; padding: 14px 0 6px; gap: 6px }
   nav > .primary { order: -1; padding: 0 10px; font-size: 12px; height: 36px; gap: 5px }
   nav .brand { order: -2; font-size: 18px }
@@ -257,8 +247,6 @@ article h1 { margin-top: 22px }
   .workspace-bar strong { width: 100% }
   .workspace-bar button { flex: 1 0 auto; white-space: nowrap; padding-inline: 8px; gap: 5px }
   nav .plain { font-size: 11px; gap: 3px }
-  .start .asset-grid { grid-template-columns: 1fr 1fr }
-  .start button { padding-inline: 4px; font-size: 12px }
 }
 @media (max-width: 410px) {
   nav { gap: 4px }
@@ -278,34 +266,13 @@ article h1 { margin-top: 22px }
 a.brand { text-decoration: none; color: inherit }
 a.primary { display: inline-flex; align-items: center; gap: 9px; height: 40px; padding: 0 15px; border-radius: 9px; background: var(--navy); color: white; font-weight: 560; text-decoration: none }
 .site-header { background: white; border-bottom: 1px solid var(--line) }
-.site-links, .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center }
-.site-links a:not(.primary), .hero-actions a:not(.primary) { color: var(--navy); font-weight: 560; text-underline-offset: 3px }
-.site-links a.primary, .hero-actions a.primary { color: white }
-.landing, .sign-page { width: min(980px, 91%); margin: 28px auto 48px }
-.hero h1 { max-width: 18ch }
+.sign-page { width: min(560px, 91%); margin: 36px auto 48px }
 .eyebrow { color: var(--accent); font-weight: 650; letter-spacing: .04em; text-transform: uppercase; font-size: 12px }
-.muted, .hero p { color: var(--muted) }
-.preview-card, .portfolio, .landing-grid article, .sign-page form {
+.muted { color: var(--muted) }
+.preview-card, .sign-page form {
   background: white; border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 22px;
 }
-.grade-chip, .status-chip { background: #edf3f7; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 650 }
-.landing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px }
-.landing-grid article h2 { margin: 8px 0 }
-.landing-install { margin-top: 22px }
-.portfolio-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
-.portfolio-stats button { height: auto; padding: 12px; flex-direction: column; align-items: flex-start }
-.portfolio-stats button[aria-pressed=true] { border-color: var(--accent); background: #eef8f6 }
-.portfolio .picker button { align-items: center }
-.portfolio .status-chip { flex-shrink: 0; overflow-wrap: normal }
-@media (max-width: 610px) {
-  .portfolio .picker button { display: grid; grid-template-columns: minmax(0, 1fr) auto }
-  .portfolio .status-chip { grid-column: 1; justify-self: start }
-  .portfolio .picker button > svg { grid-column: 2; grid-row: 1 }
-}
-.status-chip.evidence, .status-chip.returned, .status-chip.expired, .status-chip.revoked { background: #fff4de; color: #854508 }
-.status-chip.issued { background: #e0f7ef; color: #08745c }
 @media (max-width: 880px) {
-  .landing-grid, .portfolio-stats { grid-template-columns: 1fr 1fr }
   .site-header nav { height: auto; padding: 12px 0; flex-wrap: wrap }
 }
 @media print {

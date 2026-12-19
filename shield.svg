@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" fill="none">
+  <defs>
+    <radialGradient id="glow">
+      <stop stop-color="#47ffd6" stop-opacity=".39"/>
+      <stop offset="1" stop-color="#18edcd" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="face" x1="0" y1="0" x2=".85" y2="1">
+      <stop stop-color="#aaffea"/><stop offset=".3" stop-color="#19d7b7"/><stop offset=".73" stop-color="#088b86"/><stop offset="1" stop-color="#094859"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0" x2="0" y2="1">
+      <stop stop-color="#b5fff5"/><stop offset=".4" stop-color="#17d6b7"/><stop offset=".73" stop-color="#056d6e"/><stop offset="1" stop-color="#42ecc4"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" x2="1" y2=".8">
+      <stop stop-color="#0f645e"/><stop offset=".48" stop-color="#1ac2a4"/><stop offset=".8" stop-color="#074c53"/><stop offset="1" stop-color="#21a492"/>
+    </linearGradient>
+    <pattern id="grid" width="90" height="48" patternUnits="userSpaceOnUse">
+      <path d="m0 0 90 48M0 48 90 0" stroke="#80ffe4" opacity=".17" stroke-width=".65"/>
+      <circle cx="45" cy="24" r="1.6" fill="#9fffe9" opacity=".35"/>
+    </pattern>
+    <path id="layer" d="m155 239 123-62q12-6 24 0l123 62q12 6 0 12l-123 62q-12 6-24 0l-123-62q-12-6 0-12Z"/>
+    <path id="shield" d="M290 36q-42 33-86 38v56q0 80 86 122 86-42 86-122V74q-44-5-86-38Z"/>
+    <g id="point">
+      <circle r="11" fill="#6cffdc" opacity=".14"/><circle r="4.5" fill="#a3ffdd"/>
+    </g>
+    <g id="spark" stroke="#cdfff2" stroke-width="2" stroke-linecap="round">
+      <path d="M-5 0H5M0-5V5"/>
+    </g>
+  </defs>
+  <rect width="560" height="360" fill="url(#grid)"/>
+  <ellipse cx="290" cy="175" rx="260" ry="186" fill="url(#glow)"/>
+  <g stroke="#34eccb" opacity=".6">
+    <path d="m-22 244 112-60 45 24 90-48M292 292l-67 36v32M540 0l-72 38v49l-99 53"/>
+    <path d="m90 52 90 48v52l90 48M405 216l90-48 90 48M405 264l135 72"/>
+    <path d="m45 310 90-48v-54m225-112 45-24V24l65-35" stroke-dasharray="4 6"/>
+  </g>
+  <use href="#point" x="135" y="208"/><use href="#point" x="468" y="87"/>
+  <use href="#point" x="90" y="52"/><use href="#point" x="495" y="168"/>
+  <use href="#point" x="540" y="336"/>
+  <use href="#spark" x="148" y="129"/><use href="#spark" x="405" y="38"/>
+  <use href="#spark" x="430" y="177"/><use href="#spark" x="111" y="293"/>
+  <use href="#layer" y="30" fill="#082b37" stroke="#24a995" opacity=".7"/>
+  <use href="#layer" y="15" fill="#08414b" stroke="#32d7bb"/>
+  <use href="#layer" fill="url(#glass)" stroke="#75ffde" stroke-width="1.8"/>
+  <use href="#layer" transform="translate(52 45) scale(.82)" stroke="#8bffe7"/>
+  <ellipse cx="290" cy="246" rx="123" ry="49" fill="url(#glow)"/>
+  <ellipse cx="290" cy="246" rx="65" ry="13" fill="#062e36" opacity=".5"/>
+  <use href="#shield" x="11" y="3" fill="url(#edge)" stroke="#52ffdc"/>
+  <use href="#shield" fill="url(#face)" stroke="#baffe9" stroke-width="2.5"/>
+  <use href="#shield" transform="translate(29 14) scale(.9)" stroke="#a4ffea" stroke-width="1.5" opacity=".65"/>
+  <path d="M290 37v213q85-42 85-120V75q-44-5-85-38Z" fill="#004558" opacity=".19"/>
+  <path d="m253 146 25 25 49-55" stroke="#02645c" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+  <path d="m253 140 25 25 49-55" stroke="#edfffc" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

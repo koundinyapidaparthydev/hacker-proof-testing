@@ -31,18 +31,25 @@ export function EvidencePlan({ review, signedIn, demo, edit }) {
   const priorities = gaps.filter(row => row.priority === 'High')
   const rows = summarize(review).rows
   const tasks = [...stale, ...missing, ...priorities]
-  return <details className="cert-panel evidence-plan" key={review.id} open={needed > 0}>
-    <summary>Evidence plan · {total - needed} of {total} usable decisions</summary>
-    <p>{missing.length} missing · {stale.length} outdated or invalid · {reported} self-reported · {priorities.length} high-priority gaps</p>
-    <p>Each control needs one decision and a short redacted reference, or a dated yes/no attestation.
-      Imported answers must be no more than {evidenceDays} days old. A decision can be complete and still need action.</p>
-    {tasks.length > 0 ? <div className="picker">{tasks.map(item =>
-      <button key={item.id} onClick={() => edit(rows.find(row => row.id === item.id))}>
-        <div>{item.title} · {stale.includes(item) ? 'Refresh' : missing.includes(item) ? 'Add evidence' : 'High gap'}
-          <small>{item.evidence}</small></div><ChevronRight/>
-      </button>)}</div> : <p>No blocking gaps in the checklist. A reviewer still needs to check the source records and authorization.</p>}
-    <small>{demo ? 'Demo only. These fictional records are not saved.'
-      : signedIn ? 'Saved on this server. Reviewers can read shared requests.' : 'Stored in this browser only.'}
-      {' '}Keep original records with their owner. Do not upload credentials, raw logs, configuration or personal details.</small>
-  </details>
+  const next = tasks[0]
+  function open(item) { edit(rows.find(row => row.id === item.id)) }
+  return <section className="cert-panel evidence-plan" key={review.id}>
+    <details>
+      <summary>Evidence plan · {total - needed} of {total} usable decisions</summary>
+      <p>{missing.length} missing · {stale.length} outdated or invalid · {reported} self-reported · {priorities.length} high-priority gaps</p>
+      <p>Each control needs one decision and a short redacted reference, or a dated yes/no attestation.
+        Imported answers must be no more than {evidenceDays} days old. A decision can be complete and still need action.</p>
+      {tasks.length > 0 ? <div className="picker">{tasks.map(item =>
+        <button key={item.id} onClick={() => open(item)}>
+          <div>{item.title} · {stale.includes(item) ? 'Refresh' : missing.includes(item) ? 'Add evidence' : 'High gap'}
+            <small>{item.evidence}</small></div><ChevronRight/>
+        </button>)}</div> : <p>No blocking gaps in the checklist. A reviewer still needs to check the source records and authorization.</p>}
+      <small>{demo ? 'Demo only. These fictional records are not saved.'
+        : signedIn ? 'Saved on this server. Reviewers can read shared requests.' : 'Stored in this browser only.'}
+        {' '}Keep original records with their owner. Do not upload credentials, raw logs, configuration or personal details.</small>
+    </details>
+    {next && <button className="next-control" onClick={() => open(next)}>
+      {needed ? 'Review next' : 'Revisit gap'}: {next.title}<ChevronRight/>
+    </button>}
+  </section>
 }

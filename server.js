@@ -21,8 +21,9 @@ export function createServer({ db, origin = base }) {
   const app = express()
   app.disable('x-powered-by')
   app.use((req, res, next) => {
+    // Keep WebKit's Origin on same-origin POSTs without sending referrers to other sites.
     res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY',
-      'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' })
+      'Referrer-Policy': 'same-origin', 'Cache-Control': 'no-store' })
     if (req.headers.host !== url.host) return res.status(400).send('Open the configured HackerProof address.')
     next()
   })

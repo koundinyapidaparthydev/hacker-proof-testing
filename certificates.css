@@ -23,6 +23,12 @@
 .review-checks details { border-top: 1px solid var(--line); padding: 12px 0 4px }
 .review-checks select { display: block; appearance: auto; width: 100%; margin-top: 6px; padding: 6px 9px }
 .review-checks summary, .evidence-plan summary { color: var(--accent) }
+.evidence-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px }
+.evidence-plan details { margin: 0 auto 0 0 }
+.evidence-plan details[open] { width: 100% }
+.evidence-plan .next-control { height: auto; min-height: 40px; padding: 7px 12px; background: #eef9f6; border-color: #c5e6df; color: #086a60 }
+.evidence-plan .next-control:hover { background: #dbf4ee }
+.evidence-plan details[open] + .next-control { display: none }
 .evidence-plan .picker button { height: auto; padding: 12px; white-space: normal }
 .evidence-plan .picker svg { flex-shrink: 0 }
 .cert-page { overflow-wrap: anywhere }
@@ -34,6 +40,7 @@
 .cert-award strong { font-size: 28px; line-height: 1.25 }
 .cert-verify { display: flex; align-items: center; gap: 16px; font-size: 13px }
 @media screen and (max-width: 610px) {
+  .evidence-plan .next-control { width: 100%; min-height: 44px; justify-content: space-between; text-align: left }
   .cert-rubric { margin-left: 0 }
   .cert-verify { display: block }
   .cert-status { font-size: 13px }

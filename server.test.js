@@ -55,12 +55,25 @@ async function fixture(t) {
 const scope = { company: 'Example', type: 'website', url: 'example.org/private?ignored=1', authorized: true }
 const credentials = email => ({ email, password: randomUUID() })
 
+test('same-origin referrer policy keeps registration restricted to the workspace origin', async t => {
+  const { origin } = await fixture(t)
+  const session = await fetch(`${origin}/api/session`)
+  assert.equal(session.headers.get('referrer-policy'), 'same-origin')
+  assert.deepEqual(await session.json(), { user: null })
+  const body = JSON.stringify(credentials('browser@example.test'))
+  for (const source of [undefined, 'null', 'https://different.example', origin]) {
+    const headers = { 'content-type': 'application/json' }
+    if (source !== undefined) headers.origin = source
+    const response = await fetch(`${origin}/api/register`, { method: 'POST', headers, body })
+    assert.equal(response.status, source === origin ? 200 : 403, `Origin: ${source}`)
+  }
+})
+
 test('customer accounts, separate admin sign-off and public verification end to end', async t => {
   const { client, db, origin } = await fixture(t)
   const owner = client(), admin = client(), guest = client()
   const email = credentials('owner@example.org')
   await guest('reviews', undefined, 401)
-  await guest('register', email, 403, { origin: 'https://different.example' })
   const { user } = await owner('register', { ...email, role: 'admin' })
   assert.equal(user.role, 'customer')
   assert.equal(JSON.stringify(user).includes(email.password), false)
