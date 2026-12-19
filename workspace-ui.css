@@ -54,3 +54,64 @@
 .panel-search { display:flex; align-items:center; gap:10px; margin-bottom:16px; color:var(--muted) }
 .panel-search input { padding:10px 12px; width:min(360px,90%) }
 .app-sidebar > nav { width:100%; height:auto; margin:0; display:flex; flex-direction:column; flex:1; min-height:0 }
+
+/* Workspace typography and surfaces */
+.app-layout {
+  --accent:#315ac5; --navy:#1b2840; --line:#dce1e9; --muted:#526078;
+  background:#f5f6f8; color:#1b2840;
+}
+.app-sidebar { background:#fff; border-color:#dce1e9; padding:23px 12px 16px }
+.brand-mark { background:#233d86; color:white; border-radius:8px }
+.brand-button { letter-spacing:-1px; font-size:22px }
+.side-brand { padding:0 8px 21px }
+.side-caption { letter-spacing:.12em; font-size:10px; color:#626f83 }
+.side-links { gap:3px }
+.side-links button, .side-bottom button { border-radius:7px; color:#526078; font-weight:550 }
+.side-links button[aria-current=page] { background:#e9eefc; color:#2546a3; box-shadow:inset 3px 0 #315ac5 }
+.app-top { background:#fff; border-bottom:1px solid var(--line); height:62px }
+.crumb { font-size:13px }
+.crumb strong { color:var(--navy); font-weight:600 }
+.app-content main { width:min(1160px,90%); }
+.app-content .dashboard { padding-top:35px }
+.dashboard-title { margin-bottom:24px }
+.dashboard-title h1, .workspace-panel h1 { font-size:clamp(28px,2.8vw,40px); font-weight:720; letter-spacing:-.055em; line-height:1.12 }
+.dashboard-title span { margin-top:8px; color:var(--muted) }
+.dashboard-title .primary, .app-layout .primary { background:#284eb1; color:#fff; border-radius:8px; box-shadow:none }
+.app-layout .primary:hover { background:#204194 }
+.review-next { background:#fff; border:1px solid var(--line); border-left:3px solid #315ac5; border-radius:10px; padding:20px 24px; margin-bottom:26px }
+.next-label { display:flex; align-items:center; gap:8px; color:#3656a7; font-size:10px; font-weight:750; letter-spacing:.13em }
+.signal-dot { width:7px; height:7px; border-radius:50%; background:#315ac5 }
+.next-content { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-top:8px }
+.next-content h2 { font-size:23px!important; letter-spacing:-.04em; line-height:1.3 }
+.next-content p { color:var(--muted); margin-top:4px; max-width:65ch }
+.next-content button { flex:none }
+.app-layout .start-panel { background:#fff; border:1px solid var(--line); border-radius:10px; color:var(--navy); padding:22px 24px; box-shadow:none; isolation:auto }
+.app-layout .start-panel img { display:none }
+.app-layout .start-panel h2 { max-width:none; font-size:20px; letter-spacing:-.04em }
+.app-layout .start-panel p { color:var(--muted); font-size:14px; margin:5px 0 16px; max-width:none }
+.app-layout .start-options { width:100%; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px }
+.app-layout .start-options button { flex-direction:row; align-items:center; justify-content:flex-start; height:48px; padding:0 12px; color:var(--navy); background:#f7f8fa; border:1px solid var(--line); border-radius:7px; font-size:13px; transform:none }
+.app-layout .start-options button:hover { background:#edf1ff; border-color:#9aafe9; transform:none }
+.app-layout .start-options svg:first-child { width:19px; height:19px; color:#315ac5 }
+.app-layout .start-options svg:last-child { position:static; margin-left:auto; width:14px; height:14px; color:#66758c }
+.app-layout .portfolio-stats { gap:0; background:white; border:1px solid var(--line); border-radius:10px; overflow:hidden }
+.app-layout .portfolio-stats button { border:0; border-right:1px solid var(--line); border-radius:0; box-shadow:none; padding:16px 18px; background:white }
+.app-layout .portfolio-stats button[aria-pressed=true] { background:#e9eefc; color:#2546a3; box-shadow:inset 0 -2px #315ac5 }
+.app-layout .portfolio-stats button[aria-pressed=true] strong, .app-layout .portfolio-stats button[aria-pressed=true] svg { color:#2546a3 }
+.app-layout .asset-list button, .app-layout .guide-grid button, .app-layout .panel-list button, .app-layout .panel-card { border-radius:10px; box-shadow:none; background:white }
+.app-layout .asset-symbol { background:#e9eefc; color:#315ac5; border-radius:8px }
+.app-layout .guides { border-top:1px solid var(--line); padding-top:20px }
+.app-layout .guide-grid { gap:12px }
+.app-layout .guides h2 { font-size:20px }
+.app-layout .guidance-intro { background:white; margin-top:20px; border-left:3px solid #315ac5 }
+@media(max-width:760px) {
+ .app-layout .start-options { grid-template-columns:repeat(2,minmax(0,1fr)) }
+ .next-content { align-items:flex-start; flex-direction:column }
+ .app-content main { width:92% }
+}
+@media(prefers-reduced-motion:reduce) {
+ .app-layout *, .app-layout *::before, .app-layout *::after { animation:none!important; transition:none!important }
+}
+.app-layout .guidance-intro { padding:16px 20px; gap:8px; max-width:none }
+.guidance-intro h2 { font-size:17px; letter-spacing:-.03em }
+.guidance-intro p, .guidance-intro small { color:var(--muted) }

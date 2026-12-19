@@ -234,6 +234,8 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       {saved && <p className="save-status" role="status">{saved}</p>}
       {!ready && !error && <p>Loading assessments…</p>}
       {storageError && <p role="alert">Browser storage unavailable. Your latest changes are temporary. Print a report before leaving.</p>}
+      {!current && ready && ['overview', 'assets', 'assessments'].includes(page) && <Dashboard view={page} items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
+        user={user} temporary={storageError} reminders={pending} setModal={setModal} open={id => save({ current: id, items })}/>}
       {!current && ready && page === 'overview' && !guidance.onboarded && <section className="panel-card guidance-intro">
         <h2>Make this workspace yours</h2>
         <p>Choose how much explanation you want while reviewing evidence.</p>
@@ -241,8 +243,6 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
           <button key={level} onClick={() => updateGuidance({ ...guidance, level, onboarded: true })}>{label}</button>)}</div>
         <small>You can change this in Settings at any time.</small>
       </section>}
-      {!current && ready && ['overview', 'assets', 'assessments'].includes(page) && <Dashboard view={page} items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
-        user={user} temporary={storageError} reminders={pending} setModal={setModal} open={id => save({ current: id, items })}/>}
       {!current && ready && !['overview', 'assets', 'assessments'].includes(page) &&
         <WorkspacePanel key={page} page={page} items={items.map(item => item.records ? { ...item, progress: summarize(item) } : item)}
           open={id => save({ current: id, items })} report={id => { save({ current: id, items }); onSelect(id, true) }}

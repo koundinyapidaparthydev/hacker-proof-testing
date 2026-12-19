@@ -164,6 +164,20 @@ function Portfolio({ items, filter, setFilter, query, setQuery, reminders, open,
   </section>
 }
 
+function ReviewNext({ items, open, create }) {
+  const next = items.map(toCard).find(item => item.progress?.reviewed < item.progress?.total || item.grade === 'U')
+  return <section className="review-next" aria-label="Recommended next step">
+    <div className="next-label"><span className="signal-dot"/> NEXT STEP</div>
+    <div className="next-content">
+      <div><h2>{next ? `Continue ${next.company}` : 'Start an assessment'}</h2>
+        <p>{next ? 'Review the remaining evidence and keep your assessment moving.' : 'Choose an asset, review its documentation and track your decisions.'}</p></div>
+      <button className="primary" onClick={() => next ? open(next.id) : create('website')}>
+        {next ? 'Continue review' : 'Create assessment'} <ArrowUpRight/>
+      </button>
+    </div>
+  </section>
+}
+
 export function Dashboard({ view = 'overview', setModal, temporary, ...portfolio }) {
   const create = type => setModal({ create: type })
   return <div className="dashboard">
@@ -174,6 +188,7 @@ export function Dashboard({ view = 'overview', setModal, temporary, ...portfolio
       </div>
       <button className="primary" onClick={() => create('website')}><Plus/>New assessment</button>
     </div>
+    {view === 'overview' && portfolio.items.length > 0 && <ReviewNext items={portfolio.items} open={portfolio.open} create={create}/>}
     {portfolio.items.length ? <Portfolio {...portfolio}/> : <Start create={create}/>}
     {view === 'overview' && <Guides play={guide => setModal({ guide })}/>}
     <div className="dashboard-note"><ShieldCheck/>Documentation only. HackerProof never visits links or inspects devices.</div>
