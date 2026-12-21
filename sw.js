@@ -24,5 +24,19 @@ self.addEventListener('fetch', event => {
   url.hash = ''
   const target = url.href === scope ? new URL('index.html', scope).href : url.href
   if (!urls.includes(target)) return
-  event.respondWith(caches.open(current).then(async cache => (await cache.match(target)) || fetch(target)))
+  event.respondWith((async () => {
+    const cache = await caches.open(current)
+    if (event.request.mode === 'navigate') {
+      try {
+        const response = await fetch(event.request, { cache: 'no-cache' })
+        if (response.ok || response.status < 500) return response
+        return (await cache.match(target)) || response
+      } catch (error) {
+        const offline = await cache.match(target)
+        if (!offline) throw error
+        return offline
+      }
+    }
+    return (await cache.match(target)) || fetch(target)
+  })())
 })

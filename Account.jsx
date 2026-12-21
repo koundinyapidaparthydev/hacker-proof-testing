@@ -20,8 +20,12 @@ export async function request(path, body, user) {
   return result
 }
 
-export function SignIn({ onLogin }) {
-  const [register, setRegister] = useState(false)
+export function SignIn({ onLogin, mode, token, requireMail }) {
+  const register = mode === 'sign-up'
+  const invite = register && requireMail
+  const [notice, notify] = useState('')
+  const recover = mode === 'forgot'
+  const finish = mode === 'reset' || mode === 'verify'
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   async function submit(event) {
@@ -30,24 +34,27 @@ export function SignIn({ onLogin }) {
     setError('')
     const data = Object.fromEntries(new FormData(event.currentTarget))
     try {
-      const result = await request(register ? '/api/register' : '/api/login', data)
-      onLogin(result.user)
+      if (recover || finish) {
+        await request('/api/' + mode, {...data,token})
+        notify(finish ? 'Done. Sign in with your password.' : 'If this address has an account, check your email.')
+        return
+      }
+      const result = await request(invite ? '/api/signup-link' : register ? '/api/register' : '/api/login', data)
+      if(result.pending) notify('Check your email to verify your account. Links expire in 30 minutes.')
+      else onLogin(result.user)
     } catch (err) { setError(err.message) }
     finally { setBusy(false) }
   }
   return <form onSubmit={submit}>
-    <p>Sign in to save assessments on this server, request a certificate review and manage billing. Local reviews stay separate.</p>
-    <label>Email<input name="email" required type="email" autoComplete="username" maxLength="254"/></label>
-    <label>Password<input name="password" required type="password" autoComplete={register ? 'new-password' : 'current-password'}
-      minLength="12" maxLength="128" placeholder="At least 12 characters"/></label>
-    <small>Use a unique password. This prototype does not verify email ownership or send password resets.</small>
+    {notice ? <p role="status">{notice}</p> : <>
+    <p>{recover?'Enter the email you used to register.':finish?'Choose a password to finish.':'Your local reviews stay separate from your account.'}</p>
+    {!finish && <label>Email<input name="email" required type="email" autoComplete="username" maxLength="254"/></label>}
+    {!recover && !invite && <label>Password<input name="password" required type="password" autoComplete={register || finish ? 'new-password' : 'current-password'} minLength="12" maxLength="128" placeholder="At least 12 characters"/></label>}
     {error && <p role="alert">{error}</p>}
-    <footer>
-      <button type="button" disabled={busy} onClick={() => { setRegister(!register); setError('') }}>
-        {register ? 'Back to sign in' : 'Create account'}
-      </button>
-      <button disabled={busy} className="primary">{register ? 'Register' : 'Sign in'}<ArrowRight/></button>
-    </footer>
+    <footer>{mode==='sign-in' && <button type="button" onClick={()=>location.hash='#/sign-up'}>Create account</button>}
+    <button disabled={busy} className="primary">{recover?'Send reset link':finish?'Save password':invite?'Send verification link':register?'Register':'Sign in'}<ArrowRight/></button></footer></>}
+    {mode==='sign-in'?<a href="#/forgot">Forgot password?</a>:<a href="#/sign-in">Back to sign in</a>}
+    {register && <p><a href="#/sign-up" onClick={()=>notify('')}>Register again to resend verification</a></p>}
   </form>
 }
 

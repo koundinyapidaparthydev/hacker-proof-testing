@@ -1,0 +1,180 @@
+/* Paper illustrations and navigation */
+.page-drawing { width:128px; height:auto; flex:none; stroke-width:2.5; pointer-events:none }
+.section-heading,.essay-heading { display:flex; align-items:center; justify-content:space-between; gap:12px }
+.section-heading h1,.dashboard-title h1 { overflow-wrap:anywhere }
+.essay-heading .page-drawing { width:145px }
+.public .essay { padding-top:5vh }
+.sign-page .page-drawing { display:block; width:100px; margin:0 0 14px -18px }
+.page-drawing .leaf,.page-drawing .plate,.page-drawing .book-page,.page-drawing .seal {
+  transform-box:fill-box; transform-origin:center;
+}
+.page-drawing .leaf-left { transform:rotate(-13deg) }
+.page-drawing .leaf-right { transform:rotate(12deg) }
+.app-layout .side-links { isolation:isolate; position:relative; gap:3px }
+.app-layout .side-links button { height:42px }
+.app-layout .side-links button[aria-current=page] { background:transparent; box-shadow:none }
+.nav-marker {
+  position:absolute; z-index:-1; inset:0 0 auto; height:42px; border-radius:4px; background:#ffebe4;
+  box-shadow:inset 3px 0 #ff6545; transform:translateY(calc(45px * var(--active)));
+}
+.app-layout .review-next {
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center;
+  column-gap:28px; background:linear-gradient(90deg,#ffffff08 1px,transparent 1px),
+    linear-gradient(#ffffff08 1px,transparent 1px),#202020; background-size:25px 25px;
+  color:white; border:none; padding:25px 30px;
+}
+.review-next .next-label { color:#ffa08b; align-self:end }
+.review-next .next-content { align-self:start }
+.review-next .next-content h2 { color:white; overflow-wrap:anywhere }
+.review-next .next-content p { color:#e2ded8 }
+.portfolio-dial {
+  grid-row:span 2; position:relative; display:grid; align-content:center; justify-items:center;
+  width:118px; aspect-ratio:1; font-variant-numeric:tabular-nums;
+}
+.portfolio-dial svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); fill:none }
+.portfolio-dial circle,.summary .ring circle { stroke:#53514e; stroke-width:6 }
+.portfolio-dial circle+circle,.summary .ring circle+circle { stroke:#ff7658 }
+.portfolio-dial strong { font-size:20px; letter-spacing:-.05em }
+.portfolio-dial small { color:#e8e6df; font-size:11px }
+.decision-strip { display:flex; gap:4px; margin:18px 0 }
+.decision-strip i { flex:1; height:9px; background:#bcb9b1 }
+.decision-strip [data-status=supported] { background:#217660 }
+.decision-strip [data-status=action] { background:#e55130 }
+.guidance-preview { background:#f6f4f0; border-left:3px solid #ff6947; padding:16px; margin-top:6px }
+.guidance-preview p { margin-top:6px; line-height:1.6 }
+.app-layout .lessons button[aria-pressed=true] { background:#ffe2d8; border-color:#ff947f; color:#742212 }
+.app-layout .panel-list button:hover,.app-layout .asset-list button:hover { background:#fff9f6; border-color:#ed927c }
+.app-layout .asset-list progress::-webkit-progress-value { background:#b63a1c }
+.app-layout .asset-list progress::-moz-progress-bar { background:#b63a1c }
+@media(max-width:760px) {
+  .app-layout .review-next { padding:18px; column-gap:16px }
+  .portfolio-dial { width:94px; align-self:start }
+  .portfolio-dial strong { font-size:16px }
+  .dashboard-title .page-drawing,.section-heading .page-drawing { width:86px }
+}
+@media(max-width:580px) {
+  .app-layout .dashboard-title:has(.page-drawing) {
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px 4px;
+  }
+  .dashboard-title .primary { grid-column:1/-1 }
+  .app-layout .review-next { grid-template-columns:minmax(0,1fr) auto; gap:0 8px }
+  .portfolio-dial { grid-column:2; grid-row:1; width:85px; margin-bottom:-46px }
+  .review-next .next-label { grid-column:1; grid-row:1; align-self:start }
+  .review-next .next-content { grid-column:1/-1; gap:14px; min-width:0 }
+  .review-next .next-content h2 { margin-right:88px; min-height:56px; font-size:19px!important }
+  .review-next .next-content button { width:100% }
+  .section-heading .page-drawing,.dashboard-title .page-drawing { width:65px }
+  .essay-heading .page-drawing { width:100px }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root { --sweep:cubic-bezier(.18,.74,.15,1) }
+  .nav-marker { transition:transform .33s var(--sweep) }
+  .side-links button[aria-current=page] svg,.lessons button[aria-pressed=true],.asset:has(:checked) svg {
+    animation:hp-tap .4s var(--sweep);
+  }
+  .page-drawing .leaf { animation:hp-deal .65s var(--sweep) backwards }
+  .page-drawing .leaf-right { animation-delay:80ms }
+  .page-drawing .leaf:last-of-type { animation-delay:130ms }
+  .page-drawing .ink-line { stroke-dasharray:1; animation:hp-write .4s var(--delay) var(--sweep) backwards }
+  .page-drawing .seal { animation:hp-press .45s .52s both }
+  .page-drawing .plate { animation:hp-stack .55s var(--delay) var(--sweep) backwards }
+  .page-drawing .book-page { transform-origin:right center; animation:hp-book .65s var(--sweep) backwards }
+  .page-drawing .ribbon { animation:hp-stack .5s .35s var(--sweep) backwards }
+  .page-drawing .knob { animation:hp-shift .6s var(--delay) var(--sweep) backwards }
+  .page-drawing .shackle { animation:hp-lock .7s var(--sweep) backwards }
+  .portfolio-dial circle+circle,.summary .ring circle+circle {
+    animation:hp-arc .95s var(--sweep) backwards; transition:stroke-dasharray .65s var(--sweep);
+  }
+  .summary .waves { animation:hp-waves 1.2s var(--sweep) backwards }
+  .summary .stat strong { animation:hp-digit .35s var(--sweep) backwards }
+  .decision-strip i { animation:hp-strip .36s var(--delay) var(--sweep) backwards }
+  .app-layout .asset-list progress,.workspace-panel progress {
+    transform-origin:left; animation:hp-extend .7s .1s var(--sweep) backwards;
+  }
+  .sign-page,.intro,.review-next,.report article,.start-panel,.cert-status,.save-status,
+  .guidance-preview p,.sign-page [role=status],.sign-page [role=alert],details[open]>:not(summary) {
+    animation:hp-arrive .36s var(--sweep) backwards;
+  }
+  .report article>h1,.workspace-panel .section-heading h1,.dashboard-title h1,.sign-page h1 {
+    animation:hp-title .48s var(--sweep) backwards;
+  }
+  .sign-page label:focus-within { color:#953214 }
+  .sign-page input,dialog input,dialog textarea { transition:border-color .2s,box-shadow .2s }
+  .sign-page input:focus,dialog input:not([type=radio],[type=checkbox]):focus,dialog textarea:focus {
+    border-color:#913019; box-shadow:0 0 0 3px #ff694734;
+  }
+  .public .essay p { animation:hp-arrive .5s .14s var(--sweep) backwards }
+  .public .essay p+p { animation-delay:.23s }
+  .app-layout :is(.start-options,.inventory,.portfolio-stats,.guide-grid)>:nth-child(-n+6),
+  .panel-list>button:nth-child(-n+6),.asset-list>button:nth-child(-n+6),.lessons>details:nth-of-type(-n+6) {
+    animation:hp-arrive .36s var(--lag,0ms) var(--sweep) backwards;
+  }
+  :is(.start-options,.inventory,.portfolio-stats,.guide-grid,.panel-list,.asset-list,.lessons)>:nth-of-type(2) { --lag:45ms }
+  :is(.start-options,.inventory,.portfolio-stats,.panel-list,.asset-list,.lessons)>:nth-of-type(3) { --lag:90ms }
+  :is(.start-options,.inventory,.portfolio-stats,.panel-list,.asset-list,.lessons)>:nth-of-type(4) { --lag:135ms }
+  :is(.portfolio-stats,.panel-list,.asset-list,.lessons)>:nth-of-type(5) { --lag:170ms }
+  :is(.portfolio-stats,.panel-list,.asset-list,.lessons)>:nth-of-type(6) { --lag:200ms }
+  :is(.asset-list,.start-options,.panel-list,.next-content,.actions,.sign-page,dialog) button svg:last-child,
+  .table .go { transition:transform .22s var(--sweep) }
+  :is(.asset-list,.panel-list,.sign-page,dialog) button:hover svg:last-child,.table button:hover .go {
+    transform:translateX(3px);
+  }
+  :is(.next-content,.start-options) button:hover svg:last-child { transform:translate(2px,-2px) }
+  .inventory .panel-card { transition:box-shadow .2s }
+  .inventory .panel-card:focus-within,.inventory .panel-card:hover { box-shadow:inset 0 3px #ff6947 }
+  .dialog-body { animation:hp-arrive .24s var(--sweep) }
+  dialog[open]::backdrop,.nav-scrim { animation:hp-fade .23s ease-out }
+  .tabs button[aria-pressed=true] span,.table .pill { animation:hp-tap .32s ease-out }
+}
+@keyframes hp-write { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes hp-arc { from { stroke-dasharray:0 100 } }
+@keyframes hp-extend { from { transform:scaleX(0) } }
+@keyframes hp-strip { from { transform:scaleY(.15); opacity:.3 } }
+@keyframes hp-stack { from { transform:translateY(-20px); opacity:0 } }
+@keyframes hp-press { 0% { transform:scale(1.65) rotate(-18deg); opacity:0 } 60% { transform:scale(.92) } }
+@keyframes hp-deal { from { transform:translateY(15px) rotate(0); opacity:0 } }
+@keyframes hp-book { from { transform:scaleX(.12); opacity:.35 } }
+@keyframes hp-lock { 0%,30% { transform:translateY(-9px) } 65% { transform:translateY(2px) } }
+@keyframes hp-shift { from { transform:translateX(var(--offset)); opacity:0 } }
+@keyframes hp-digit { from { transform:translateY(5px); opacity:.45 } }
+@keyframes hp-tap { 0% { scale:.88 } 55% { scale:1.07 } }
+@keyframes hp-arrive { from { opacity:.5; translate:0 9px } }
+@keyframes hp-title { from { clip-path:inset(0 0 80% 0); translate:0 6px } to { clip-path:inset(-10%) } }
+@keyframes hp-fade { from { opacity:0 } }
+@keyframes hp-waves { from { opacity:0; transform:translateX(9%) } }
+
+/* A moving strip of the brand colour separates the two page snapshots.
+   Both clip edges share a timing curve so the strip keeps a consistent width. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  html[data-fixed-nav] { view-transition-name:none }
+  html[data-fixed-nav] .app-content > main { view-transition-name:root }
+  html[data-turn]::view-transition { pointer-events:none }
+  html[data-turn]::view-transition-group(*) { animation-duration:520ms }
+  html[data-turn]::view-transition-image-pair(root) { background:#ff6545; isolation:isolate }
+  html[data-turn]::view-transition-old(root),html[data-turn]::view-transition-new(root) {
+    mix-blend-mode:normal; background:#f6f4f0; height:100%; object-fit:none; object-position:top left;
+    animation-duration:520ms;
+    animation-timing-function:cubic-bezier(.65,0,.35,1);
+    animation-fill-mode:both;
+  }
+  html[data-turn=forward]::view-transition-old(root),html[data-turn=back]::view-transition-new(root) {
+    animation-name:hp-leave;
+  }
+  html[data-turn=forward]::view-transition-new(root),html[data-turn=back]::view-transition-old(root) {
+    animation-name:hp-arrival;
+  }
+  html[data-turn=back]::view-transition-old(root),html[data-turn=back]::view-transition-new(root) {
+    animation-direction:reverse;
+  }
+}
+@keyframes hp-leave {
+  from { clip-path:polygon(-15% 0,100% 0,108% 100%,-15% 100%) }
+  to { clip-path:polygon(-15% 0,-14% 0,-6% 100%,-15% 100%) }
+}
+@keyframes hp-arrival {
+  from { clip-path:polygon(106% 0,115% 0,115% 100%,114% 100%) }
+  to { clip-path:polygon(-8% 0,115% 0,115% 100%,0 100%) }
+}
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation:none!important }
+}

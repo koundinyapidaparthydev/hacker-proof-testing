@@ -1,3 +1,4 @@
+import { buildWebsite } from './build-website.js'
 import { createHash } from 'node:crypto'
 import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
@@ -24,7 +25,8 @@ writeFileSync(`${output}/index.html`, portable.replace("connect-src 'none'", "co
   </head>`))
 const assets = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']
 for (const asset of assets) copyFileSync(asset, `${output}/${asset}`)
-const files = ['index.html', 'hackerproof.html', ...assets]
+await buildWebsite(output, notices)
+const files = ['website.html', 'index.html', 'hackerproof.html', ...assets]
 const worker = readFileSync('sw.js', 'utf8')
 const digest = createHash('sha256').update(worker)
 for (const file of files) digest.update(file).update(readFileSync(`${output}/${file}`))

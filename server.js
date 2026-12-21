@@ -13,7 +13,7 @@ const dataDir = resolve(process.env.HP_DATA_DIR || resolve(root, '.hackerproof')
 const port = Number(process.env.PORT ?? 4180)
 const base = process.env.HP_ORIGIN || `http://localhost:${port}`
 
-export function createServer({ db, origin = base }) {
+export function createServer({ db, origin = base, sendMail }) {
   const url = new URL(origin)
   if (url.origin !== origin || (url.protocol !== 'https:' && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
     throw Error('Use a trusted HTTPS origin, or a local HTTP origin, without a trailing slash.')
@@ -37,7 +37,7 @@ export function createServer({ db, origin = base }) {
   app.post('/api/billing/webhook', express.raw({ type: 'application/json', limit: '256kb' }))
   app.use(express.json({ limit: '96kb' }))
   const workspace = installWorkspace({
-    app, db, origin,
+    app, db, origin, sendMail,
     invalidate: id => certificates.invalidate(id),
     reminderFor: item => certificates.reminderFor(item),
     statusFor: item => certificates.statusFor(item),

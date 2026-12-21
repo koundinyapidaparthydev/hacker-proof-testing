@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "test": "node --test",
+    "check:release": "node release-check.js",
     "pretest:e2e": "npm run build && npm run build:firebase",
     "test:e2e": "playwright test",
     "test:all": "npm test && npm run test:e2e",

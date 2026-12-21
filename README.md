@@ -1,6 +1,6 @@
 # HackerProof · Assurance workspace
 
-Review existing documentation for a website, mobile app, hardware group or firewall. This installable web app (PWA) runs on desktop and mobile. It treats links and nicknames as assessment labels. It never requests a pasted link, checks whether an app exists, inspects equipment, reads system settings or verifies a control independently.
+Review existing documentation for a website, mobile app, hardware group or firewall. This installable web app (PWA) runs on desktop and mobile. The documentation workspace treats links and nicknames as assessment labels. It never requests a pasted link, checks whether an app exists, inspects equipment, reads system settings or verifies a control independently.
 
 ## Run the full workspace
 
@@ -102,7 +102,7 @@ The four files in `examples/` are fictional. Use only in a practice assessment o
 
 - Use a UTF-8 `.json` file up to 4 KiB. Only the four fields shown are accepted, once each, without escapes. `version` is the number 1. `assetType` must exactly match `website`, `mobile`, `hardware` or `firewall`. `asOf` must be a real, nonfuture `YYYY-MM-DD` date. Include at least one matching control ID and only literal `true` (Supported) or `false` (Needs action). No names, identifiers, file attachments, configuration, logs or free text.
 - Choose the file, check the scope and preview, then confirm and apply. Nothing is applied on selection. The file cannot identify the individual asset; the reviewer is responsible for matching it. Existing decisions and nonempty notes are skipped. Omitted controls stay unchanged.
-- Manual import records the self-reported value, source type, evidence date and import time, not the filename or file. Editing a decision manually replaces that attribution. The source is not authenticated. Activity history does not retain past versions of the original notes.
+- Manual import records the self-reported value, source type, evidence date and import time, not the filename or file. Editing a decision manually replaces that attribution. The source is not authenticated. The separate owner report history retains up to ten prior versions of the decisions and their notes.
 
 ## Build from source
 
@@ -164,3 +164,33 @@ Retention: guest reviews remain in browser storage until deleted or cleared. Acc
 Guest reviews are stored unencrypted in browser storage; anyone using that profile can read them, and clearing browser data can erase them. Account records are stored in a local SQLite database, not encrypted by the application. Passwords are salted and hashed. The prototype does not verify email addresses, recover passwords, provide cloud backups or establish asset ownership. Dashboard lists send progress, grade and certificate status for every asset, and notes only for the open assessment.
 
 Administrators can view accounts, recent activity and requested reviews. Suspensions end customer sessions, withdraw requests and invalidate certificates. Deleting an assessment does not erase exported reports, activity records, operator-managed inbox files or issued certificate summaries. Anyone with the verification link can still see a revoked or expired record. The full private report includes notes; share only the verification link when that is all the recipient needs.
+
+### Website quality trial
+
+Open `/website.html` or choose **Check a website** on the hosted homepage. The sample store is fictional and makes no requests. This tool has its own document and content policy. The documentation workspace and portable review file keep their existing connection restrictions.
+
+With permission, enter a final public HTTPS URL without credentials, query parameters or fragments. The browser reads one HTML document and lists up to 12 unique same-origin navigation choices from the first 500 links. Checkout and cart come first. The visitor can select up to two additional pages. Direct reads omit cookies, reject redirects and have a 2 MB limit and 10 second timeout. Sites must allow browser cross-origin reads. For blocked or script-rendered pages, select a saved public HTML file. The files are processed locally. Use a copy without customer or session data.
+
+Every applicable markup check earns one point. The overall score is 100 times the total passed divided by total applicable, rounded to the nearest integer. Unreadable pages receive no grade. A page's HTML retrieval time and the number of resource references do not describe the complete page load. Optional Lighthouse JSON for the exact page contributes network totals and largest contentful paint separately. The report does not measure security, verify transactions or certify compliance.
+
+### Repeat checks and report history
+
+- On the results page, **Save assessment** keeps up to 30 reports per starting URL in this browser. The checker stores selected URLs, check outcomes, page counts, sizes and imported measurement totals. It discards page contents, discovered links, file names and raw Lighthouse data. Anyone using that browser profile can open these reports. **Delete history** removes that site and cancels repeat checks.
+- **Run again** rereads only the approved pages with the same restrictions as the first check. Under **Repeat checks**, choose hourly, daily or weekly only with permission. Leave the checker open. Browsers can throttle background tabs. Reopening performs one overdue check per site and sets the next due time from completion. Off cancels scheduling. Saving a fresh manual assessment disables the previous schedule. Files require fresh uploads. The sample has its own history and simulated releases.
+- The comparison matches URL and check name. A pass turning into a failure is a regression. A failure turning into a pass is a fix. Coverage, source and footprint changes appear separately. After a failed read the next successful run compares with the most recent readable result for a page that stayed in scope. Changes in coverage suppress the overall score difference. Imported Lighthouse values are compared only when available.
+- In the workspace choose **View report → Report history**. Each changed evidence save or import retains up to ten previous versions per assessment, starting with the first recorded decision. Dates on historical reports use the saved evidence time. Current grades reflect today's evidence freshness. Guest versions stay in the local profile. Account versions are in SQLite and available to the owner only. A copy to an account transfers only current records. Deleting an assessment removes its versions. Printed files remain separate.
+
+### Check exported pages after each release
+
+With this repository's existing Playwright Chromium and a current Node build (`npm run build`), place a pages.json file beside one to three authorized public HTML exports in a private folder outside any web root. Use a different folder per starting URL. Use simple HTML filenames, each up to 2 MB.
+
+```json
+[
+  {"url":"https://shop.example/","file":"home.html"},
+  {"url":"/checkout","file":"checkout.html"}
+]
+```
+
+Run `npm run check:release -- /private/store/pages.json` after each build, or append `--watch` to check for updated files every five seconds until stopped. The watcher reads its configuration once. Restart after editing the page list. Publish the exports together before checking. The isolated browser runs offline. No account or hosted scheduler is required.
+
+The private folder's `.hackerproof/reports/` holds a dated PDF for each completed run and history.json for the last 30 reports. Keep this directory across builds and use one writer. PDFs remain until removed. A single run exits with 2 for newly regressed checks, 1 for a failed run and 0 for a first baseline or no new regressions. An unchanged existing failure does not count as a new regression. Review the PDF for all open issues.

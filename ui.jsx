@@ -1,3 +1,4 @@
+import { DecisionStrip } from './Motion'
 import React, { useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, Boxes, Check, ChevronDown, ChevronRight, CircleCheck,
@@ -149,7 +150,7 @@ export function Summary({ summary }) {
     {Object.entries(labels).map(([value, label]) => {
       const Icon = statusIcons[value]
       return <div key={value} className={`stat ${value}`}>
-        <div><Icon/>{count(value)}</div><span>{label}</span>
+        <div><Icon/><strong key={count(value)}>{count(value)}</strong></div><span>{label}</span>
       </div>
     })}
   </section>
@@ -210,24 +211,27 @@ export function Controls({ summary, edit }) {
   </>
 }
 
-export function Report({ review, summary, close, sample }) {
+export function Report({ review, summary, close, sample, picker, children, at = Date.now() }) {
   return <main className="report">
     <div className="between no-print">
       <button onClick={close}><ArrowLeft/>Back to review</button>
       <button className="primary" onClick={() => window.print()}><Printer/>Print / Save PDF</button>
     </div>
+    {picker}
     <article>
       <Brand href={null}/>
-      <p>{assets[assetType(review)].name} assurance report · {date(Date.now())} PT {sample && '· Sample data'}</p>
+      <p>{assets[assetType(review)].name} assurance report · {date(at)} PT {sample && '· Sample data'}</p>
       <h1>{review.company}</h1>
       <p>{review.url}</p>
-      <b>Evidence grade: {grade(review)} · Provisional, not a certificate</b>
+      <b>Evidence grade: {grade(review,at)} · Provisional, not a certificate</b>
+      <DecisionStrip summary={summary}/>
       <div className="hint">
         <b>{summary.reviewed} of {summary.rows.length} controls reviewed · {summary.count('supported')} supported · {summary.actions.length} need action · {summary.count('pending')} unreviewed</b>
         Based on reviewer notes and any self-reported attestations, not independent technical testing.
         JSON true means supported and false means needs action. Unreviewed controls are unknown.
         Completion is not a security score, certification or guarantee.
       </div>
+      {children}
       <h2>Prioritized action plan</h2>
       {summary.actions.length === 0 && <p>No actions recorded.</p>}
       {summary.actions.map(row => <section key={row.id}>

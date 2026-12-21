@@ -97,7 +97,7 @@ test('invalid listing and blank decision notes cannot be saved', async ({ page }
 })
 
 test('portfolio filters and search narrow multiple saved assessments', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/local')
   await createAssessment(page, 'First company', 'Hardware', 'Devices')
   await press(button(page, 'Back to portfolio'))
   await createAssessment(page, 'Second company', 'Website', 'office.example')

@@ -1,3 +1,6 @@
+import { ReviewReports } from './ReviewReports'
+import { saveLocalVersion } from './review-history'
+import { routeChanges } from './page-turn'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -17,9 +20,10 @@ import { Billing } from './Billing.jsx'
 import { Insights } from './Insights.jsx'
 import { Certificates, Verification } from './Certificates.jsx'
 import { EvidencePlan } from './EvidencePlan.jsx'
-import { Brand, Dialog, ReviewForm, Summary, Controls, Report, assetIcons } from './ui.jsx'
+import { Brand, Dialog, ReviewForm, Summary, Controls, assetIcons } from './ui.jsx'
+import { Public } from './Public'
 import { Demo, SignInPage } from './Landing.jsx'
-import { Dashboard, GuidePlayer } from './Dashboard.jsx'
+import { Dashboard, GuidePlayer, toCard } from './Dashboard.jsx'
 
 const key = 'hackerproof:workspace:v1'
 const empty = { current: null, items: [] }
@@ -35,17 +39,19 @@ function route() {
   const view = new URLSearchParams(query).get('view')
   const validView = ['overview', 'assets', 'assessments', 'actions', 'certificates', 'reports', 'learning', 'settings'].includes(view) ? view : 'overview'
   if (hash === '/demo') return { page: 'demo' }
-  if (hash === '/sign-in') return { page: 'sign-in' }
+  if (['/about','/privacy','/terms','/methodology'].includes(hash)) return {page:hash.slice(1)}
+  if (['/sign-in','/sign-up','/forgot','/verify','/reset'].includes(hash)) return {page:'sign-in', mode:hash.slice(1), token:new URLSearchParams(query).get('token')}
   const match = hash.match(/^\/(workspace|local)(?:\/([^/]+)(\/report)?)?$/)
   if (match) return { page: 'workspace', local: match[1] === 'local', view: validView, id: match[2] || null, report: Boolean(match[3]) }
   return { page: 'home' }
 }
 
 function subscribeRoute(listener) {
+  const change = routeChanges(listener)
   const events = ['hashchange', 'popstate', 'pageshow']
-  events.forEach(event => window.addEventListener(event, listener))
+  events.forEach(event => window.addEventListener(event, change))
   return () => {
-    events.forEach(event => window.removeEventListener(event, listener))
+    events.forEach(event => window.removeEventListener(event, change))
   }
 }
 const routeSnapshot = () => location.hash
@@ -158,7 +164,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     if (user && next.current !== current) {
       next = { ...next, items: next.items.map(item => {
         if (item.id === next.current || !item.records) return item
-        const { records, ...label } = item
+        const { records, ...label } = toCard(item)
         return label
       }) }
       if (next.current && !next.items.some(item => item.id === next.current && item.records)) setReady(false)
@@ -191,12 +197,11 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     perform(async () => {
       const result = user ? await api(`/api/reviews/${current}/save`, {
         version: updated.version, records: updated.records,
-      }) : updated
+      }) : saveLocalVersion(review,updated)
       accept(result)
       if (guidance.adapt) {
         const completed = (guidance.completed || 0) + 1
-        updateGuidance({ ...guidance, completed,
-          level: guidance.level === 'guided' && completed >= 3 ? 'standard' : guidance.level })
+        updateGuidance({ ...guidance, completed })
       }
     })
   }
@@ -213,7 +218,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       version: review.version, requested: !review.requested,
     })))
   }
-  if (report && review) return <Report review={review} summary={summary} close={() => onSelect(current)}/>
+  if (report && review) return <ReviewReports key={review.id} review={review} api={api} account={!!user} readonly={readonly} close={() => onSelect(current)}/>
   const portfolio = () => save({ current: null, items })
   return <WorkspaceNavigation page={current ? 'assessment' : page} go={navigate}
     help={() => setModal('help')} install={() => setModal('install')}
@@ -222,6 +227,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     <main>
       {user && <section className="workspace-bar">
         <strong>{user.email}</strong>
+        {!current && <button onClick={()=>setModal({copies:load().items})}>Copy local review</button>}
         {pending.length > 0 && <button onClick={() => setModal('reminders')}><Bell/>Reassess · {pending.length}</button>}
         <button className="plain" onClick={refresh}><RefreshCw/>Refresh</button>
         {user.role === 'admin' && <button onClick={() => setModal('admin')}>Admin · {queue.length}</button>}
@@ -231,7 +237,13 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
         ? 'You are offline. Guest reviews stay in this browser.'
         : 'The account server is unavailable. Guest reviews stay in this browser. Sign-in and live verification need the Node workspace.'}</p>}
       {error && !modal && <p role="alert">{error}</p>}
-      {saved && <p className="save-status" role="status">{saved}</p>}
+      {guidance.adapt && guidance.completed >= 3 && guidance.level === 'guided' && !guidance.dismissed &&
+        <section className="panel-card"><h2>Prefer shorter instructions?</h2>
+          <p>You’ve saved three decisions. You can change guidance anytime in Settings.</p>
+          <button onClick={() => updateGuidance({...guidance, level:'standard', dismissed:true})}>Use standard guidance</button>
+          <button onClick={() => updateGuidance({...guidance, dismissed:true})}>Keep guided help</button>
+        </section>}
+      {saved && <p className="save-status" key={revision.current} role="status">{saved}</p>}
       {!ready && !error && <p>Loading assessments…</p>}
       {storageError && <p role="alert">Browser storage unavailable. Your latest changes are temporary. Print a report before leaving.</p>}
       {!current && ready && ['overview', 'assets', 'assessments'].includes(page) && <Dashboard view={page} items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
@@ -245,7 +257,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       </section>}
       {!current && ready && !['overview', 'assets', 'assessments'].includes(page) &&
         <WorkspacePanel key={page} page={page} items={items.map(item => item.records ? { ...item, progress: summarize(item) } : item)}
-          open={id => save({ current: id, items })} report={id => { save({ current: id, items }); onSelect(id, true) }}
+          open={(id,row) => { save({ current: id, items }); if(row)setModal({row}) }} report={id => { save({ current: id, items }); onSelect(id, true) }}
           create={() => setModal({ create: 'website' })} help={() => setModal('help')}
           settings={guidance} setSettings={updateGuidance} setModal={setModal}/>}
       {current && !review && ready && listing && <p>Loading {listing.company}…</p>}
@@ -276,9 +288,28 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       </div>
       </>}
     </main>
+    {user && modal?.copies && <Dialog title="Copy a local review" onClose={close}>
+      {modal.copies.length === 0 ? <p>No local reviews on this device.</p> : <form onSubmit={event=>{
+        event.preventDefault()
+        const source = modal.copies.find(item => item.id === event.currentTarget.elements.source.value)
+        perform(async()=>{
+          const {item,copied} = await api('/api/copy-local', {id:source.id,company:source.company,type:assetType(source),
+            url:source.url,records:source.records,authorized:true})
+          save({current:item.id, items:[item,...items.filter(i=>i.id!==item.id)]},
+            copied?'Copied. Your local review is unchanged.':'Opened the existing copy. No changes were made.')
+        })
+      }}>
+        <p>Copy the current decisions and notes to {user.email}. The original stays on this device. Later edits stay separate.</p>
+        <label>Review<select name="source" required defaultValue=""><option value="">Select a review</option>
+          {modal.copies.map(i=><option key={i.id} value={i.id}>{i.company} · {i.url}</option>)}</select></label>
+        <label><input type="checkbox" required/> I have permission to copy this review and its notes.</label>
+        {error && <p role="alert">{error}</p>}
+        <button disabled={busy} className="primary">Confirm copy</button>
+      </form>}
+    </Dialog>}
     {modal?.guide && <GuidePlayer guide={modal.guide} close={close}/>}
     {modal === 'account' && <Dialog title="Account" onClose={close}>
-      <Account user={user} api={api} onLogout={() => { setUser(null); location.hash = '#/' }}/>
+      <Account user={user} api={api} onLogout={() => { setUser(null); location.hash = '#/local' }}/>
     </Dialog>}
     {modal === 'admin' && <Dialog title="Administration" onClose={close}>
       <Admin api={api} refresh={refresh} items={queue} select={id => save({ current: id, items })}/>
@@ -323,7 +354,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       }}/>
     </Dialog>}
     {modal === 'remove' && <Dialog title="Delete assessment?" onClose={close}>
-      <p>This removes the review and notes for {review.company} ({review.url}) from {user ? 'this server and invalidates any certificate' : 'this browser'}. This cannot be undone.</p>
+      <p>This removes the review, notes and prior versions for {review.company} ({review.url}) from {user ? 'this server and invalidates any certificate' : 'this browser'}. This cannot be undone.</p>
       {error && <p role="alert">{error}</p>}
       <footer><button onClick={close}>Cancel</button><button className="danger" onClick={remove}>Delete assessment</button></footer>
     </Dialog>}
@@ -335,7 +366,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
         <b>Unreviewed:</b> The status is unknown, not a pass or failure.</p>
       <p>Enter redacted notes or import dated JSON attestations. True means supported, false means needs action. Imports fill only empty controls. Sources and accuracy are not independently verified.</p>
       <p>Progress counts both supported controls and those needing action. It is not a security score. Priorities are suggested review priorities, not measured risk.</p>
-      <p>{user ? 'Account records are stored on this server. Administrators can read shared requests.' : 'Local notes are stored unencrypted in this browser. Anyone with the browser profile may see them.'} Use redacted references only. Reports include all saved notes.</p>
+      <p>{user ? 'Account records are stored on this server. Administrators can read shared requests.' : 'Local notes are stored unencrypted in this browser. Anyone with the browser profile may see them.'} Use redacted references only. Reports include saved notes. Up to 10 earlier versions remain available until deletion.</p>
     </Dialog>}
   </WorkspaceNavigation>
 }
@@ -344,6 +375,7 @@ function Root() {
   const verify = new URLSearchParams(location.search).get('verify')
   const page = useRoute()
   const [user, setUser] = useState(null)
+  const [requireMail, setRequireMail] = useState(true)
   const [connected, connect] = useState(firebaseHosting ? false : null)
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
@@ -360,9 +392,10 @@ function Root() {
     if (verify || portable) { connect(false); return }
     const endSession = () => setUser(null)
     window.addEventListener('hp-session-ended', endSession)
-    request('/api/session').then(result => { setUser(result.user); connect(true) }).catch(() => connect(false))
+    request('/api/session').then(result => { setUser(result.user); setRequireMail(Boolean(result.requireMail)); connect(true) }).catch(() => connect(false))
     return () => window.removeEventListener('hp-session-ended', endSession)
   }, [verify])
+  if (!verify && ['about','privacy','terms','methodology','home'].includes(page.page) && (page.page !== 'home' || !portable || location.hash === '#/' || import.meta.env.DEV) && !new URLSearchParams(location.search).has('billing')) return <Public page={page.page} user={user} connected={connected}/>
   if (firebaseHosting && (verify || page.page === 'sign-in')) return <>
     <header className="site-header"><nav className="between"><Brand href="./"/></nav></header>
     <main className="sign-page">
@@ -378,7 +411,7 @@ function Root() {
   if (verify) return <Verification id={verify} api={request}/>
   if (connected === null) return <main><p>Opening HackerProof…</p></main>
   if (page.page === 'demo') return <Demo/>
-  if (page.page === 'sign-in') return <SignInPage connected={connected} user={user} onLogin={setUser}/>
+  if (page.page === 'sign-in') return <SignInPage requireMail={requireMail} key={page.mode} mode={page.mode} token={page.token} connected={connected} user={user} onLogin={setUser}/>
   const account = page.local ? null : user
   const base = page.local ? '#/local' : '#/workspace'
   return <App key={account?.id || 'guest'} connected={connected} online={online} user={account} setUser={setUser}
