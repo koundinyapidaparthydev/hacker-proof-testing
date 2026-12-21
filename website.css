@@ -139,3 +139,27 @@ ul p{margin:4px 0}
 .archive-nav button{background:none;border:none;padding:0;min-height:44px}
 .archive-nav button:hover:not(:disabled){box-shadow:none;text-decoration:underline;text-underline-offset:4px}
 @media print{.comparison h2,.site-heading{font-size:16pt}.comparison h2 span{font-size:10pt}}
+
+.monitor>button{margin-top:12px}
+.trend{margin:18px 0;padding:18px 22px;background:#1c201e;color:white}
+.trend b,.trend p{color:#f5ede3}
+.trend p{font-size:13px;margin:10px 0 0}
+.trend button{min-height:38px;background:transparent;color:inherit;border:0;padding:4px 8px;font-size:13px}
+.trend button:hover:not(:disabled){box-shadow:none;background:#ffffff18}
+.trend button:focus-visible{outline-color:#ff947b}
+.bars{display:flex;gap:8px;overflow:auto;align-items:flex-end;min-height:104px;padding:5px 3px;background:repeating-linear-gradient(to top,transparent 0 27px,#ffffff18 27px 28px)}
+.bars button{flex:1 0 42px;max-width:104px;flex-direction:column;gap:2px;padding:0;position:relative}
+.bars button i{display:block;width:100%;min-height:3px;background:#93b9aa;transform-origin:bottom}
+.bars button[aria-pressed=true] i{background:#ff7857}
+.bars button[aria-pressed=true] small{color:#ffa48c;text-decoration:underline}
+.change-alert{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px;background:#ffe4d9;color:#69200c;font-size:14px;flex-wrap:wrap}
+.change-alert button{border:1px solid currentColor}
+.next-steps{padding:18px 20px;margin:0 0 24px;border-left:4px solid #d44726;background:white;break-inside:avoid}
+.next-steps>div{display:flex;gap:6px;align-items:flex-start;margin-top:10px}
+.next-steps small{color:#9c351a}
+.next-steps p{margin:2px 0 0;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.bars i{animation:grow-bar .35s ease-out}@keyframes grow-bar{from{transform:scaleY(.05)}}}
+@media(max-width:620px){.trend{padding:12px}.trend .spread{flex-wrap:wrap}.monitor>button{width:100%}}
+@media print{.trend{display:none}.next-steps{padding:6pt}.next-steps p,.next-steps strong{font-size:9pt}}
+.release-preview{display:inline-block;margin:4px 0 14px;font-size:15px}
+@media print{.release-preview{display:none}}

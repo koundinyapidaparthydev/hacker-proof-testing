@@ -23,6 +23,7 @@ const output = join(root,'.hackerproof','reports')
 mkdirSync(output,{recursive:true,mode:0o700})
 const state = join(output,'history.json')
 const checker = readFileSync(new URL('./dist/website.html',import.meta.url),'utf8')
+  .replace('<meta name="hp-account-server" content="same-origin">','')
 const storageKey = 'hackerproof:page-history:v1'
 const id = 'site:'+urls[0]
 const prior = existsSync(state)?JSON.parse(readFileSync(state,'utf8')):{}

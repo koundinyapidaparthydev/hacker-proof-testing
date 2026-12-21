@@ -43,7 +43,7 @@ function PageResult({ page, replace }) {
     <div className="spread"><h3>{name(page.url)}</h3>
       <strong className="rating">{page.failed ? 'Unrated' : page.score+'/100'}</strong></div>
     {page.failed ? <p>{page.error}</p> : <>
-      <p>{page.source} · {page.passed} of {page.total} checks passed · {page.images} images · {page.fields} form fields</p>
+      <p>{page.source} · {page.passed} of {page.total} checks passed · {page.images} image{page.images===1?'':'s'} · {page.fields} form field{page.fields===1?'':'s'}</p>
       <div className="meter"><i style={{width:page.score+'%'}}/></div>
       <ul>{page.checks.map(([title,pass,tip])=><li key={title}>
         {pass===null?<Minus/>:pass?<Check className="yes"/>:<AlertCircle className="no"/>}
@@ -54,7 +54,8 @@ function PageResult({ page, replace }) {
         {page.elapsed!=null && <p>HTML retrieved in {page.elapsed} ms. This excludes images, scripts and rendering.</p>}
         {!metrics && <p>Full network activity unmeasured. Resource references are not request counts.</p>}
       </div>
-      {metrics && <div className="metrics"><strong>Lighthouse measurements</strong>
+      {metrics && <div className="metrics"><strong>{metrics.measured?'Approved browser measurements':'Lighthouse measurements'}</strong>
+        {metrics.measured && <p>{metrics.duration} ms to load · {metrics.errors} errors · {metrics.storageKeys} storage keys. Only approved requests were included.</p>}
         <p>{metrics.requests} requests · {(metrics.bytes/1000).toFixed(1)} kB transferred
         {metrics.lcp!==null && ' · '+metrics.lcp+' ms to largest contentful paint'}</p></div>}
     </>}
@@ -76,7 +77,7 @@ function Results({ pages, setPages, sample, edit, restart, save }) {
       <p>{earned} of {total} applicable checks passed{complete.length!==pages.length?' · Partial results':''}</p></div>
       <div className="score">{score===null?'—':<>{score}<small>/100</small></>}</div>
     </section>
-    {issue && <p className="first"><strong>Start with {name(worst.url)}</strong> — {issue[2]}</p>}
+    {save && issue && <p className="first"><strong>Start with {name(worst.url)}</strong> — {issue[2]}</p>}
     <p>Each applicable check counts once. Unreadable pages and unmeasured data are excluded. This snapshot covers HTML structure and metadata only. It cannot certify security, accessibility or checkout functionality.</p>
     {save && <div className="save-report spread">
       <div><strong>Track changes over time</strong>
@@ -100,6 +101,7 @@ function Results({ pages, setPages, sample, edit, restart, save }) {
 function Website() {
   const history=usePageHistory()
   const [input,setInput]=useState('')
+  const startingPage=useRef(null)
   const [allowed,consent]=useState(false)
   const [file,setFile]=useState(null)
   const [sample,setSample]=useState(false)
@@ -142,7 +144,7 @@ function Website() {
   async function start(example) {
     warn('')
     try {
-      const url=example?sampleStart:pageAddress(input)
+      const url=example?sampleStart:pageAddress(startingPage.current.value)
       if(!example && !allowed)throw Error('Confirm you can review these public pages.')
       if(busy)return
       progress('Reading the starting page…')
@@ -180,8 +182,9 @@ function Website() {
     progress('');setPages(next);move(2)
   }
   return <>
-    <header><a href={home} className="brand"><ShieldCheck/>HackerProof</a><a href={home+'local'}>Workspace ↗</a></header>
+    <header><a href={home} className="brand"><ShieldCheck/>HackerProof</a><a href={home+(history.remote.account?'workspace':'local')}>Workspace ↗</a></header>
     <main>
+      {history.remote.error && <p role="alert">{history.remote.error}</p>}
       {history.error && <p role="alert">{history.error}</p>}
       {history.site ? <section className="stage">
         <Archive history={history} start={url=>{reset();setInput(url)}}>
@@ -197,8 +200,8 @@ function Website() {
           <p>Start with one page, then pick up to two more. Check headings, mobile settings, metadata and labels before customers reach checkout.</p>
           <form onSubmit={e=>{e.preventDefault();start(false)}}>
             <label htmlFor="site">Starting page</label>
-            <div className="entry"><input id="site" disabled={!!busy} inputMode="url" autoComplete="off" placeholder="https://yourstore.com" value={input} required
-              onChange={e=>{setInput(e.target.value);warn('')}}/>
+            <div className="entry"><input id="site" disabled={!!busy} inputMode="url" autoComplete="off" placeholder="https://yourstore.com" ref={startingPage} defaultValue={input} required
+              onChange={()=>warn('')}/>
               <button className="primary" disabled={!!busy}>Find pages <ArrowRight/></button></div>
             <label className="consent"><input type="checkbox" disabled={!!busy} checked={allowed} required onChange={e=>consent(e.target.checked)}/>
               I have permission to review these public pages.</label>
@@ -210,6 +213,7 @@ function Website() {
             {file && <button type="button" disabled={!!busy} onClick={()=>{picker.current.value='';setFile(null);warn('')}}>Remove file</button>}
           </form>
           <button className="sample" onClick={()=>start(true)} disabled={!!busy}><Globe/>Try a sample store <ArrowRight/></button>
+          <a className="release-preview" href="#demo">See what changed between two releases →</a>
           <div id="reports">{!busy && <SavedSites history={history}/>}</div>
         </>}
         {step===1 && <>

@@ -18,15 +18,19 @@ The separate practice route is **http://localhost:4180/#/demo** (append `#/demo`
 
 Keep the process running. The server listens on loopback only. `PORT` changes the port. `HP_DATA_DIR` selects the private directory for `workspace.sqlite` and any evidence inbox (default `.hackerproof`); keep it outside `dist/` and any other publicly served folder. The archive includes a prebuilt `dist/` but no accounts, database, dependencies or settings.
 
-### Firebase Spark preview (guest only)
+### Firebase Spark deployment
 
 The Firebase project is `hacker-proof-7ba1a`, not the separate `hackerproof` Google Cloud project. Keep Spark with no billing account linked. Use **Firebase Hosting**, not App Hosting. Do not upgrade to Blaze. The CLI configuration targets only `dist-firebase/`, which is separate from the Node server's `dist/`. Never put data, credentials or inbox files under either build folder.
 
-After `npm ci`, run `npm run build:firebase` then `npm run preview:firebase`. Open `http://127.0.0.1:4183/`. These commands do not publish anything. This build initializes the registered Firebase web app with its public identifiers, without Analytics, API keys or data collection. It opens the browser-only dashboard and includes evidence import, video guides, private reports and offline installation. Guest data stays in the browser.
+Run `npm run build:firebase` and `npm run preview:firebase` to preview guest behavior. Only the two standard HTTPS hosting domains for this project use Firebase Authentication and the private Firestore database in us-central1. The app obtains its public settings from Hosting at runtime and checks the project and web app IDs. Analytics stays off. Portable files and development previews remain disconnected from customer accounts.
 
-Firebase Hosting does not run Express or SQLite. The preview makes no account API requests. Account sign-in, cloud data, reviewer decisions, billing, issuance and live verification are not connected on this target. Web app registration does not authorize deployment. No paid APIs, functions or backend rewrites are configured.
+On the [hosted app](https://hacker-proof-7ba1a.web.app/), create an account, verify the email link and sign in. Use **Forgot password?** to request a reset. Opening a guest review never uploads it. **Copy local review** transfers current decisions after explicit confirmation. A signed-in user can save a copy of a website assessment or sample to the account. This transfers selected URLs and summary checks. Raw HTML, files, suggested links and browser schedules stay on the device. **Website reports** opens the same account on a second device. Use **Refresh reports** to pick up changes. A stale save fails until refreshed.
 
-### Try the customer and reviewer workflow
+Firestore rules allow only the authenticated, verified owner to read and update their private collections. The saved report is a self-assessment. Its contents never grant a role, certificate or payment status. Deploy these rules separately with `firebase deploy --only firestore:rules --project hacker-proof-7ba1a`. The hosted build has no Express backend. Background browser workers, the administrator queue, issuing certificates and live Stripe processing require an independently deployed trusted service.
+
+The [interactive release comparison](https://hacker-proof-7ba1a.web.app/website.html#demo) uses fictional releases without saving the reports. It shows how a score can stay at 79 while two checks break and two improve. The chart allows keyboard selection of recent reports. Use **Alerts on** to mute in-page regression alerts on this device. No email or push alert is sent.
+
+### Try the Node customer and reviewer workflow
 
 1. Select **Sign in → Create account**. Use a fictional email and a unique password of 12–128 characters. Server assessments and the guest workspace are separate. Signing in does not upload local data.
 2. The account portfolio lists each asset with progress, grade and review status. Create an assessment and record decisions. The evidence plan names missing or outdated controls. Select **Request certificate review → Share and request** to share this assessment and its notes with administrators. Use only information approved for sharing. If issued, the company and website or app listing appear on a public record.
@@ -49,7 +53,7 @@ The [companion](companion.md) writes a private JSON attestation for later import
 
 - [Grading and certificates](certificates.md): **U** means incomplete or stale evidence. **D** means a high-priority gap. Neither is eligible. **A** (all supported), **B** (one lower-priority gap) and **C** (multiple lower-priority gaps) are eligible for 6 months, 3 months and 30 days respectively. Terms schedule reassessment, not a prediction of future safety. The server checks expiration every minute and at lookup. The dashboard shows reminders during the final week and after expiration or revocation. No email reminders are sent.
 - [Collection & analysis](insights.md): opt in to scheduled imports from a private, operator-managed JSON inbox, checked every minute. Only empty decisions are populated. This is not device monitoring. Documentation suggestions use rules by default; a separately installed, offline Ollama model can optionally rank those suggestions. Neither changes the grade.
-- [Billing](billing.md): simulate one-time or monthly support and cancellation locally. Optional Stripe **test** keys enable hosted test checkout and signed webhook updates. No live charges or paid certificates.
+- [Billing](billing.md): simulate one-time or monthly support and cancellation locally. Stripe test credentials enable hosted test checkout and signed webhook updates. Live mode is separately gated. No live charges or paid certificates.
 
 ## Run the prebuilt guest app
 
@@ -159,9 +163,9 @@ This product is a documentation review of submitted records. It is not technical
 
 Minimum inputs for a usable decision: a company name, one asset label, and for each control either a yes/no attestation dated in UTC or a short redacted reference. Optional later: a review request, reviewer case ID and billing simulation. Original records stay with the owner.
 
-Retention: guest reviews remain in browser storage until deleted or cleared. Account assessments remain until deleted. Sessions expire after eight hours or end earlier on logout or suspension. There is no automatic purge of activity, certificate summaries or private reviewer checks (authorization method, source method and case ID). These remain in the operator's database after assessment deletion. The demo never writes guest or account storage.
+Retention: guest reviews remain in browser storage until deleted or cleared. Account assessments remain until deleted. Node sessions expire after eight hours or end earlier on logout or suspension. There is no automatic purge of activity, certificate summaries or private reviewer checks (authorization method, source method and case ID). These remain in the operator's database after assessment deletion. The demo never writes guest or account storage.
 
-Guest reviews are stored unencrypted in browser storage; anyone using that profile can read them, and clearing browser data can erase them. Account records are stored in a local SQLite database, not encrypted by the application. Passwords are salted and hashed. The prototype does not verify email addresses, recover passwords, provide cloud backups or establish asset ownership. Dashboard lists send progress, grade and certificate status for every asset, and notes only for the open assessment.
+Guest reviews are stored unencrypted in browser storage; anyone using that profile can read them, and clearing browser data can erase them. The private Node service stores account records in SQLite and salts and hashes passwords. Its HTTPS configuration requires a mail relay. Hosted Spark accounts use Firebase Authentication and owner-only Firestore documents. The Firebase client reads the signed-in owner’s reports and their saved versions. Sign out on a shared device. Account verification does not establish asset ownership.
 
 Administrators can view accounts, recent activity and requested reviews. Suspensions end customer sessions, withdraw requests and invalidate certificates. Deleting an assessment does not erase exported reports, activity records, operator-managed inbox files or issued certificate summaries. Anyone with the verification link can still see a revoked or expired record. The full private report includes notes; share only the verification link when that is all the recipient needs.
 

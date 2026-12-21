@@ -69,7 +69,7 @@ export function Certificates({ api, review, user, refresh }) {
       <small>{rubric[letter]}</small>
       <Rubric/>
     </div>
-    {user && <ReviewActions key={`${user.id}:${review.id}:${review.version}`}
+    {user && !user.cloud && <ReviewActions key={`${user.id}:${review.id}:${review.version}`}
       api={api} review={review} user={user} refresh={refresh}/>}
   </section>
 }

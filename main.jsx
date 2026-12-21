@@ -1,3 +1,5 @@
+import { guidanceSignal, suggestion, chooseLevel } from './guidance'
+import { hostedAccounts } from './cloud-target'
 import { ReviewReports } from './ReviewReports'
 import { saveLocalVersion } from './review-history'
 import { routeChanges } from './page-turn'
@@ -29,9 +31,7 @@ const key = 'hackerproof:workspace:v1'
 const empty = { current: null, items: [] }
 const firebaseHosting = import.meta.env.MODE === 'firebase'
 const portable = location.protocol === 'file:' || !document.querySelector('link[rel="manifest"]')
-if (firebaseHosting && !portable) {
-  import('./firebase-web.js')
-}
+const guestHosting = firebaseHosting && !hostedAccounts
 
 function route() {
   const [path, query = ''] = (location.hash.replace(/^#/, '') || '/').split('?')
@@ -84,6 +84,9 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     setGuidance(value)
     try { localStorage.setItem('hp:guidance', JSON.stringify(value)) } catch { /* Session only */ }
   }
+  const offer=suggestion(guidance)
+  function signal(kind){if(guidance.adapt)updateGuidance(guidanceSignal(guidance,kind))}
+  function help(){signal('help');setModal('help')}
   function navigate(id) {
     if (current) save({ current: null, items })
     const base = location.hash.startsWith('#/local') ? '#/local' : '#/workspace'
@@ -105,7 +108,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
   const [ready, setReady] = useState(!user)
   const [reminders, setReminders] = useState([])
   const [filter, setFilter] = useState('all')
-  const [modal, setModal] = useState(() => user && ['return', 'cancel'].includes(new URLSearchParams(location.search).get('billing')) ? 'billing' : null)
+  const [modal, setModal] = useState(() => user && !user.cloud && ['return', 'cancel'].includes(new URLSearchParams(location.search).get('billing')) ? 'billing' : null)
   const [query, setQuery] = useState('')
   const [saved, setSaved] = useState('')
   const { current, items } = workspace
@@ -199,10 +202,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
         version: updated.version, records: updated.records,
       }) : saveLocalVersion(review,updated)
       accept(result)
-      if (guidance.adapt) {
-        const completed = (guidance.completed || 0) + 1
-        updateGuidance({ ...guidance, completed })
-      }
+      signal('save')
     })
   }
   function create(item) {
@@ -221,7 +221,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
   if (report && review) return <ReviewReports key={review.id} review={review} api={api} account={!!user} readonly={readonly} close={() => onSelect(current)}/>
   const portfolio = () => save({ current: null, items })
   return <WorkspaceNavigation page={current ? 'assessment' : page} go={navigate}
-    help={() => setModal('help')} install={() => setModal('install')}
+    help={help} install={() => setModal('install')}
     account={localAccount ? <a href="#/workspace">Account workspace</a> :
       connected && <button onClick={() => user ? setModal('account') : location.hash = '#/sign-in'}><CircleUserRound/>{user ? 'Account' : 'Sign in'}</button>}>
     <main>
@@ -231,18 +231,21 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
         {pending.length > 0 && <button onClick={() => setModal('reminders')}><Bell/>Reassess · {pending.length}</button>}
         <button className="plain" onClick={refresh}><RefreshCw/>Refresh</button>
         {user.role === 'admin' && <button onClick={() => setModal('admin')}>Admin · {queue.length}</button>}
-        <button onClick={() => setModal('billing')}>Billing</button>
+        {!user.cloud && <button onClick={() => setModal('billing')}>Billing</button>}
+        <a href="./website.html">Website reports</a>
       </section>}
       {!user && (!online || (!firebaseHosting && !connected && !portable)) && <p role="status">{!online
         ? 'You are offline. Guest reviews stay in this browser.'
         : 'The account server is unavailable. Guest reviews stay in this browser. Sign-in and live verification need the Node workspace.'}</p>}
       {error && !modal && <p role="alert">{error}</p>}
-      {guidance.adapt && guidance.completed >= 3 && guidance.level === 'guided' && !guidance.dismissed &&
-        <section className="panel-card"><h2>Prefer shorter instructions?</h2>
-          <p>You’ve saved three decisions. You can change guidance anytime in Settings.</p>
-          <button onClick={() => updateGuidance({...guidance, level:'standard', dismissed:true})}>Use standard guidance</button>
-          <button onClick={() => updateGuidance({...guidance, dismissed:true})}>Keep guided help</button>
-        </section>}
+      {offer && <section className="panel-card" aria-label="Guidance suggestion">
+        <h2>{offer.title}</h2>
+        <p>{offer.reason} You can change guidance anytime in Settings.</p>
+        <div className="guidance-options">
+          <button onClick={()=>updateGuidance(chooseLevel(guidance,offer.level))}>{offer.action}</button>
+          <button onClick={()=>updateGuidance({...guidance,dismissed:true})}>Keep current guidance</button>
+        </div>
+      </section>}
       {saved && <p className="save-status" key={revision.current} role="status">{saved}</p>}
       {!ready && !error && <p>Loading assessments…</p>}
       {storageError && <p role="alert">Browser storage unavailable. Your latest changes are temporary. Print a report before leaving.</p>}
@@ -252,13 +255,13 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
         <h2>Make this workspace yours</h2>
         <p>Choose how much explanation you want while reviewing evidence.</p>
         <div className="guidance-options">{[['guided','Guide me'], ['standard','Some guidance'], ['expert','Keep it concise']].map(([level, label]) =>
-          <button key={level} onClick={() => updateGuidance({ ...guidance, level, onboarded: true })}>{label}</button>)}</div>
+          <button key={level} onClick={() => updateGuidance(chooseLevel(guidance,level))}>{label}</button>)}</div>
         <small>You can change this in Settings at any time.</small>
       </section>}
       {!current && ready && !['overview', 'assets', 'assessments'].includes(page) &&
         <WorkspacePanel key={page} page={page} items={items.map(item => item.records ? { ...item, progress: summarize(item) } : item)}
           open={(id,row) => { save({ current: id, items }); if(row)setModal({row}) }} report={id => { save({ current: id, items }); onSelect(id, true) }}
-          create={() => setModal({ create: 'website' })} help={() => setModal('help')}
+          create={() => setModal({ create: 'website' })} help={help}
           settings={guidance} setSettings={updateGuidance} setModal={setModal}/>}
       {current && !review && ready && listing && <p>Loading {listing.company}…</p>}
       {review && <><div className="intro between">
@@ -275,7 +278,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       <Summary summary={summary}/>
       <Certificates key={`${current}:${review.version}`} api={api} review={review} user={user} refresh={refresh}/>
       <EvidencePlan review={review} signedIn={Boolean(user)} edit={row => setModal({ row })}/>
-      {user && <section className="review-operations">
+      {user && !user.cloud && <section className="review-operations">
         {readonly ? <strong>Administrator review · Read-only evidence</strong> : <>
           <button onClick={() => setModal('insights')}>Collection &amp; analysis</button>
           <button onClick={() => setModal('request')}>{review.requested ? 'Withdraw review request' : 'Request certificate review'}</button>
@@ -346,7 +349,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       {error && <p role="alert">{error}</p>}
       <ReviewForm guidance={guidance.level} user={user} initialType={modal.create} close={close} onSave={create}/>
     </Dialog>}
-    {modal?.row && <Dialog title={modal.row.title} onClose={close}>
+    {modal?.row && <Dialog title={modal.row.title} onClose={()=>{if(!readonly)signal('back');close()}}>
       {error && <p role="alert">{error}</p>}
       <ReviewForm guidance={guidance.level} user={user} requested={review.requested} readonly={readonly} row={modal.row} close={close} onSave={({ status, note }) => {
         if (status === modal.row.status && note.trim() === modal.row.note) return close()
@@ -376,7 +379,7 @@ function Root() {
   const page = useRoute()
   const [user, setUser] = useState(null)
   const [requireMail, setRequireMail] = useState(true)
-  const [connected, connect] = useState(firebaseHosting ? false : null)
+  const [connected, connect] = useState(guestHosting ? false : null)
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
     const update = () => setOnline(navigator.onLine)
@@ -388,15 +391,20 @@ function Root() {
     }
   }, [])
   useEffect(() => {
-    if (firebaseHosting) return
+    if (guestHosting) return
     if (verify || portable) { connect(false); return }
     const endSession = () => setUser(null)
+    const sessionChanged = event => setUser(event.detail)
+    window.addEventListener('hp-cloud-session', sessionChanged)
     window.addEventListener('hp-session-ended', endSession)
     request('/api/session').then(result => { setUser(result.user); setRequireMail(Boolean(result.requireMail)); connect(true) }).catch(() => connect(false))
-    return () => window.removeEventListener('hp-session-ended', endSession)
+    return () => {
+      window.removeEventListener('hp-session-ended', endSession)
+      window.removeEventListener('hp-cloud-session',sessionChanged)
+    }
   }, [verify])
   if (!verify && ['about','privacy','terms','methodology','home'].includes(page.page) && (page.page !== 'home' || !portable || location.hash === '#/' || import.meta.env.DEV) && !new URLSearchParams(location.search).has('billing')) return <Public page={page.page} user={user} connected={connected}/>
-  if (firebaseHosting && (verify || page.page === 'sign-in')) return <>
+  if (firebaseHosting && (verify || guestHosting && page.page === 'sign-in')) return <>
     <header className="site-header"><nav className="between"><Brand href="./"/></nav></header>
     <main className="sign-page">
       <section className="preview-card">

@@ -46,6 +46,24 @@ export function suggestions(start, anchors) {
   return [...unique.values()].sort((a,b)=>a.order-b.order).slice(0,12)
 }
 
+const definitions = [
+  ['Page title', 'Add a title that describes the page.'],
+  ['Search description', 'Write a short description for search previews.'],
+  ['Mobile viewport', 'Set the viewport to the device width.'],
+  ['Main heading', 'Use one clear, visible H1 heading.'],
+  ['Main content landmark', 'Mark the primary content with a main element.'],
+  ['Image alternatives', 'Provide alt text for images and an empty alt for decoration.'],
+  ['Form labels', 'Give every form field a label.'],
+]
+export function qualityChecks(values) {
+  if (values.length !== definitions.length) throw Error('Incomplete page checks.')
+  return definitions.map(([label,tip],i)=>{
+    const ok=values[i]
+    if (typeof ok!=='boolean' && !(i>=5 && ok===null)) throw Error('Invalid check result.')
+    return [label,ok,tip]
+  })
+}
+
 export function readPage(html, url, source, includeLinks = false) {
   // A template has an inert owner document. Never mount, render or run the input.
   const tpl = document.createElement('template')
@@ -80,16 +98,15 @@ export function readPage(html, url, source, includeLinks = false) {
   if (!images.length && !controls.length && !all('main,h1,h2,p,a,button,article').some(text)) {
     throw Error('No readable page content. Save the rendered page as HTML and try again.')
   }
-  const checks = [
-    ['Page title', !!text(root.querySelector('title')), 'Add a title that describes the page.'],
-    ['Search description', !!meta('description'), 'Write a short description for search previews.'],
-    ['Mobile viewport', /width\s*=\s*device-width/i.test(meta('viewport')), 'Set the viewport to the device width.'],
-    ['Main heading', headings.length===1, 'Use one clear, visible H1 heading.'],
-    ['Main content landmark', !!root.querySelector('main,[role=main]'), 'Mark the primary content with a main element.'],
-    ['Image alternatives', images.length ? images.every(el=>el.hasAttribute('alt')) : null,
-      'Provide alt text for images and an empty alt for decoration.'],
-    ['Form labels', controls.length ? controls.every(named) : null, 'Give every form field a label.'],
-  ]
+  const checks = qualityChecks([
+    !!text(root.querySelector('title')),
+    !!meta('description'),
+    /width\s*=\s*device-width/i.test(meta('viewport')),
+    headings.length===1,
+    !!root.querySelector('main,[role=main]'),
+    images.length ? images.every(el=>el.hasAttribute('alt')) : null,
+    controls.length ? controls.every(named) : null,
+  ])
   const applicable = checks.filter(([,pass])=>pass!==null)
   const passed = applicable.filter(([,pass])=>pass).length
   return { url, source, options, checks, passed, total:applicable.length,

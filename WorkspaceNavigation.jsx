@@ -1,3 +1,4 @@
+import {chooseLevel} from './guidance'
 import { Drawing } from './Motion'
 import { cardStatus } from './ui.jsx'
 import { grade } from './grading'
@@ -53,9 +54,9 @@ export function WorkspacePanel({ page, items, open, create, report, help, settin
   if (page === 'settings') return <section className="workspace-panel">{title}
     <p>Choose how much guidance you see in this browser.</p>
     <div className="panel-card"><h2>Guidance</h2><label>Experience level
-      <select value={settings.level} onChange={e => setSettings({ ...settings, level: e.target.value })}>
+      <select value={settings.level} onChange={e => setSettings(chooseLevel(settings,e.target.value))}>
         <option value="guided">Guided</option><option value="standard">Standard</option><option value="expert">Expert</option>
-      </select></label><label><input type="checkbox" checked={settings.adapt} onChange={e => setSettings({ ...settings, adapt: e.target.checked })}/> Suggest guidance based on activity</label>
+      </select></label><label><input type="checkbox" checked={settings.adapt} onChange={e => setSettings({ ...chooseLevel(settings,settings.level), adapt: e.target.checked })}/> Suggest guidance based on activity</label>
       <div className="guidance-preview" aria-live="polite">
         <b>Example from an access review</b>
         <p key={settings.level}>{{
@@ -64,7 +65,7 @@ export function WorkspacePanel({ page, items, open, create, report, help, settin
           expert:'Reference the dated access approval.'
         }[settings.level]}</p>
       </div>
-      <small>With adaptation enabled, we suggest shorter instructions after three saves. Preferences stay in this browser.</small></div>
+      <small>Frequent saves can prompt shorter guidance. Opening help twice or closing three unsaved reviews can prompt more detail. You choose whether to switch. These preferences stay in this browser.</small></div>
   </section>
   if (page === 'learning') return <section className="workspace-panel">{title}
     <p>Understand evidence reviews with short guides.</p>

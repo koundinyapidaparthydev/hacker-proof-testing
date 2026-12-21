@@ -1,6 +1,7 @@
+import {useAccountSites} from './account-sites'
 import {useEffect, useRef, useState} from 'react'
 import {pageAddress, publicPage, readPage} from './page-quality'
-import {samplePages} from './quality-sample'
+import {samplePages,sampleStart} from './quality-sample'
 import {appendRun,canRepeat,periods,snapshot} from './history'
 
 const key = 'hackerproof:page-history:v1'
@@ -20,12 +21,20 @@ function read() {
   return data
 }
 
+function samplePage(url,alternate) {
+  const html=samplePages[new URL(url).pathname]
+  const next=html.replace('name="description"','name="other"').replace('placeholder="Email"','aria-label="Email"').replace('<img>','<img alt="">')
+  return readPage(alternate?next:html,url,'Fictional store')
+}
+function comparisonPreview() {
+  const urls=[sampleStart,sampleStart+'checkout',sampleStart+'cart']
+  const now=Date.now()
+  const first=appendRun(null,snapshot(urls.map(u=>samplePage(u,false)),'Sample baseline',now-86400000),true)
+  return {...appendRun(first,snapshot(urls.map(u=>samplePage(u,true)),'Sample release',now),true),preview:true}
+}
+
 async function reread(url,demo,alternate,signal) {
-  if (demo) {
-    const html = samplePages[new URL(url).pathname]
-    const next = html.replace('name="description"','name="other"').replace('placeholder="Email"','aria-label="Email"').replace('<img>','<img alt="">')
-    return readPage(alternate?next:html,url,'Fictional store')
-  }
+  if(demo)return samplePage(url,alternate)
   const timeout = new AbortController()
   const timer = setTimeout(()=>timeout.abort(),10000)
   try {
@@ -37,14 +46,27 @@ async function reread(url,demo,alternate,signal) {
 }
 
 export function usePageHistory() {
+  const remote=useAccountSites()
   const [sites,setSites] = useState({})
   const [error,setError] = useState('')
   const [running,setRunning] = useState('')
   const flight = useRef(null)
-  const [active,open] = useState('')
+  const [preview,setPreview]=useState(()=>location.hash==='#demo'?comparisonPreview():null)
+  const [active,open] = useState(preview?'demo':'')
   const [pinned,pin] = useState(null)
-  function select(index) { pin(index ? sites[active].runs[index].at : null) }
-  function view(id) { open(id); select(0); window.scrollTo(0,0) }
+  function select(index) { pin(index ? combined[active].runs[index].at : null) }
+  function view(id) {
+    if(id!=='demo' && location.hash==='#demo')window.history.replaceState(null,'',location.pathname)
+    open(id); select(0); window.scrollTo(0,0)
+  }
+  useEffect(()=>{
+    function navigate(){
+      if(location.hash==='#demo'){setPreview(comparisonPreview());view('demo')}
+      else if(active==='demo')view('')
+    }
+    window.addEventListener('hashchange',navigate)
+    return ()=>window.removeEventListener('hashchange',navigate)
+  },[active])
   function sync() {
     try { setSites(read()) } catch { setError(storageError) }
   }
@@ -66,10 +88,12 @@ export function usePageHistory() {
     if (edit(id,site=>appendRun({...site,repeat:''},snapshot(pages,'Manual'),demo))) view(id)
   }
   function schedule(repeat) {
+    if (site?.id) return remote.schedule(site,repeat)
     if (active===running) flight.current?.abort()
     edit(active,site=>({...site,repeat,next:repeat ? Date.now()+periods[repeat] : null}))
   }
   function remove() {
+    if (site?.id) return remote.remove(site,view)
     if (!confirm('Delete these reports and stop repeat checks on this browser?')) return
     if (active===running) flight.current?.abort()
     if (edit(active,()=>null)) view('')
@@ -119,8 +143,15 @@ export function usePageHistory() {
     const timer = setTimeout(()=>run(due[0],true), Math.min(604800000,Math.max(0,due[1].next-Date.now())))
     return ()=>clearTimeout(timer)
   },[sites,running,error])
-  const site = sites[active]
+  const combined={...remote.sites,...sites}
+  const site = active==='demo'?preview:combined[active]
   const position = site && pinned!=null ? Math.max(0,site.runs.findIndex(run=>run.at===pinned)) : 0
-  return {sites,site,active,view,position,select,
-    save,remove,schedule,rerun:()=>run(active),running,error}
+  return {sites:combined,site,remote,active,view,position,select,
+    save,remove,schedule,rerun:()=>{
+      if (!site.preview)return run(active)
+      const alternate=site.runs[0].trigger!=='Sample release'
+      const pages=site.runs[0].pages.map(p=>samplePage(p.url,alternate))
+      setPreview({...appendRun(site,snapshot(pages,alternate?'Sample release':'Sample baseline'),true),preview:true})
+      select(0)
+    },running,error}
 }

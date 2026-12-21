@@ -79,17 +79,22 @@ export function changes(run, previous, older=[]) {
     for (const [key,label] of [['size','HTML bytes'],['images','images'],['fields','form fields'],['scripts','linked scripts'],['styles','stylesheets']]) {
       if (page[key] !== before[key]) add('Footprint', signed(page[key]-before[key])+' '+label)
     }
-    if (!!page.metrics !== !!before.metrics) add('Lighthouse',page.metrics?'Measurements added':'No fresh measurements')
+    if (page.metrics && before.metrics && Boolean(page.metrics.measured)!==Boolean(before.metrics.measured)) {
+      add('Source changed','Different measurement tools. Network differences omitted.')
+      continue
+    }
+    const measurement=page.metrics?.measured||before.metrics?.measured?'Browser':'Lighthouse'
+    if (!!page.metrics !== !!before.metrics) add(measurement,page.metrics?'Measurements added':'No fresh measurements')
     if (page.metrics && before.metrics) {
-      for (const [key,label] of [['requests','requests'],['bytes','bytes transferred'],['lcp','ms to largest contentful paint']]) {
+      for (const [key,label] of [['requests','requests'],['bytes','bytes transferred'],['lcp','ms to largest contentful paint'],['duration','ms to load'],['errors','errors'],['storageKeys','storage keys']]) {
         const a = before.metrics[key], b = page.metrics[key]
-        if (a !== b) add('Lighthouse', a == null || b == null ? 'Paint measurement coverage changed' : signed(b-a)+' '+label)
+        if (a !== b) add(measurement, a == null || b == null ? 'Paint measurement coverage changed' : signed(b-a)+' '+label)
       }
     }
   }
   for (const url of old.keys()) diffs.push({url,kind:'Page removed',detail:'Outside this assessment'})
   const delta = comparable && !old.size ? totals(run.pages).score-totals(previous.pages).score : null
-  const priority = ['Regression','Unreadable','Fixed','Readable again','Page removed','Page added','Coverage','Source changed','Lighthouse','Footprint']
+  const priority = ['Regression','Unreadable','Fixed','Readable again','Page removed','Page added','Coverage','Source changed','Browser','Lighthouse','Footprint']
   diffs.sort((a,b)=>priority.indexOf(a.kind)-priority.indexOf(b.kind))
   const count = kind => diffs.filter(d=>d.kind===kind).length
   return {diffs,delta,regressions:count('Regression'),fixed:count('Fixed')}

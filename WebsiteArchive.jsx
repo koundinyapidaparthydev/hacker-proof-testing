@@ -1,3 +1,4 @@
+import {TrendView,NextSteps} from './TrendView'
 import React from 'react'
 import {ArrowLeft,ArrowRight,RotateCw,Trash2} from 'lucide-react'
 import {canRepeat,changes,periods,totals} from './history'
@@ -13,12 +14,12 @@ export function SavedSites({history}) {
   const entries = Object.entries(history.sites).sort((a,b)=>b[1].runs[0].at-a[1].runs[0].at)
   if (!entries.length) return null
   return <section className="library">
-    <b>On this browser</b><h2>Report history</h2>
+    <b>{history.remote.account?'Account and browser':'On this browser'}</b><h2>Report history</h2>
     {entries.map(([id,site])=>{
       const [last,prior] = site.runs
       const count = prior && changes(last,prior,site.runs.slice(2)).regressions
       return <button key={id} className="spread saved-site" onClick={()=>history.view(id)}>
-        <span>{label(site)}<small>{stamp(last.at)} · {site.runs.length} saved {site.repeat && '· '+site.repeat}</small></span>
+        <span>{label(site)}<small>{site.id?'Account':'Browser'} · {stamp(last.at)} · {site.runs.length} saved {site.repeat && '· '+site.repeat}</small></span>
         <span>{rating(last)}{!!count && <small className="no">{count} regressed</small>}</span><ArrowRight/>
       </button>
     })}
@@ -48,21 +49,32 @@ export function Archive({history,start,children}) {
   return <>
     <div className="archive-nav spread">
       <button onClick={()=>start('')}><ArrowLeft/>All sites</button>
-      <button onClick={remove}><Trash2/>Delete history</button>
+      {site.preview?<small>Fictional releases · Unsaved</small>:<button onClick={remove}><Trash2/>Delete history</button>}
     </div>
-    <b>Report history</b>
+    <b>{site.preview?'Demo':site.id?'Account':'Browser'} · Report history</b>
     <h1 className="site-heading">{label(site)}</h1>
     <div className="monitor">
       <div className="spread">
-        <label>Saved reports
+        <label>{site.preview?'Sample releases':'Saved reports'}
           <select value={position} onChange={e=>select(Number(e.target.value))}>
             {site.runs.map((r,i)=><option key={i} value={i}>{i===0?'Latest':'#'+(site.runs.length-i)} · {stamp(r.at)} · {rating(r)}</option>)}
           </select>
         </label>
-        {manual ? <button onClick={()=>start(run.pages[0].url)}>Use fresh files</button> :
+        {site.id ? <button onClick={history.remote.refresh}>Refresh reports</button> : manual ? <button onClick={()=>start(run.pages[0].url)}>Use fresh files</button> :
           <button className="primary" onClick={rerun} disabled={!!running}><RotateCw/>{running===active?'Checking…':site.demo?'Simulate next release':'Run again'}</button>}
       </div>
-      {site.demo ? <p>Switch between two fictional releases to see fixes and regressions. No website is contacted.</p> :
+      {!site.id && !site.preview && history.remote.account && <button disabled={history.remote.busy}
+        onClick={()=>history.remote.copy(run.pages,history.view)}>Save to account</button>}
+      {!site.id && !site.preview && history.remote.enabled && !history.remote.account && <p><a href="./#/sign-in">Sign in</a> to save a copy across devices.</p>}
+      {site.id ? <>
+        <p>Private copy for {history.remote.account.email}. Browser history stays separate.</p>
+        {(site.canSchedule || site.repeat) && <label>Server checks
+          <select value={site.repeat} disabled={history.remote.busy} onChange={e=>schedule(e.target.value)}>
+            <option value="">Off</option>{site.canSchedule && Object.keys(periods).map(key=><option key={key}>{key}</option>)}
+          </select>
+        </label>}
+        {site.next && <p>{site.retrying?'Retry':'Next server check'} · {stamp(site.next)}</p>}
+      </> : site.demo ? <p>Switch between two fictional releases to see fixes and regressions. No website is contacted.</p> :
         manual ? <p>File-based assessments require fresh uploads. Automatic checks are off.</p> :
         <>
           <label>Repeat checks
@@ -74,8 +86,10 @@ export function Archive({history,start,children}) {
           {site.next && <strong>Next check · {stamp(site.next)}</strong>}
         </>}
     </div>
+    <TrendView key={active} history={history}/>
     <p className="timestamp">{run.trigger} · {stamp(run.at)} · {position?'Historical report':'Latest report'}</p>
     <Comparison run={run} prior={site.runs[position+1]} older={site.runs.slice(position+2)}/>
+    <NextSteps runs={site.runs} position={position}/>
     {children(run.pages,site.demo)}
   </>
 }

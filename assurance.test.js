@@ -11,8 +11,12 @@ const scope = {
 }
 const read = file => readFileSync(new URL(file, import.meta.url))
 
-test('Spark target uses the registered web app and publishes only the static build', async () => {
-  const { firebaseApp } = await import('./firebase-web.js')
+test('Spark uses its registered app, a static build and separate private database rules', async () => {
+  const { registeredApp } = await import('./firebase-web.js')
+  const options={projectId:'hacker-proof-7ba1a',appId:'1:273420502978:web:ae7002d5485eb2613af85b',
+    apiKey:'test-only',measurementId:'ignored',authDomain:'hacker-proof-7ba1a.firebaseapp.com'}
+  assert.throws(()=>registeredApp({...options,projectId:'wrong-project'}))
+  const firebaseApp=registeredApp(options)
   const { projects } = JSON.parse(read('.firebaserc'))
   const config = JSON.parse(read('firebase.json'))
   assert.equal(projects.default, 'hacker-proof-7ba1a')
@@ -20,7 +24,8 @@ test('Spark target uses the registered web app and publishes only the static bui
   assert.equal(firebaseApp.options.appId, '1:273420502978:web:ae7002d5485eb2613af85b')
   assert.equal(firebaseApp.automaticDataCollectionEnabled, false)
   assert.equal(firebaseApp.options.measurementId, undefined)
-  assert.deepEqual(Object.keys(config), ['hosting'])
+  assert.deepEqual(Object.keys(config), ['hosting','firestore'])
+  assert.equal(config.firestore.rules,'firestore.rules')
   assert.equal(config.hosting.public, 'dist-firebase')
   assert.equal(config.hosting.rewrites, undefined)
 })

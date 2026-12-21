@@ -6,7 +6,7 @@ Check off production items only after testing the deployed behavior. A local pas
 
 - [x] Verify the existing release against all nine Firebase Hosting files and the three-page sample comparison.
 - [x] Review prior tests for the animated public pages, workspace navigation, guest assessments, link ranking and selection, page ratings, history, scheduled reruns and printable comparisons.
-- [ ] Push the verified source to the existing GitHub release branch and verify the remote revision.
+- [x] Push the verified source to the existing GitHub release branch and verify the remote revision. Confirmed cec0105 on redesign/workspace-ui.
 
 ## 2. Accounts and persistent history
 

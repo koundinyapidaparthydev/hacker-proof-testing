@@ -186,13 +186,18 @@ function Home({ user }) {
       </div>
       <Walkthrough/>
     </section>
+    {hosted && <a className="release-path" href="./website.html#demo">
+      <div><b>INTERACTIVE REPORT · SAMPLE STORE</b><h2>What changed since the last release?</h2>
+        <p>The score stayed at 79. See which two checks broke and which two improved.</p></div>
+      <span>Compare releases <ArrowUpRight/></span>
+    </a>}
     <Method/>
   </>
 }
 const info={
  about:['About HackerProof','A review should leave a record someone else can follow.', 'HackerProof helps owners and professional reviewers connect a security decision to the document behind it. Start with a website, mobile app, hardware group or firewall.','You supply the records. The documentation workspace does not visit the target. The separate website quality check can read selected public HTML with permission. A completed checklist can still have unresolved issues.'],
  methodology:['How reviews work','A decision needs a source.', 'Mark a control supported when the evidence answers the question. Choose needs action for a documented gap. Leave unknown answers unreviewed.','Progress counts decisions. Grade U means missing or outdated evidence. A means all controls are supported, B means one lower-priority gap, C means several and D means a high-priority gap. A private grade is no guarantee of security.'],
- privacy:['Privacy','Choose where your records live.', 'Guest reviews stay unencrypted in this browser. Clearing site data removes them. Anyone using the profile may see them.','The website quality check reads selected pages from your browser or from files you choose. Saving a website check keeps up to 30 reports per starting URL in this browser. Repeat checks run while the checker is open and catch up once on return. Delete history to stop them. Account reviews stay on the account server. Workspaces retain up to 10 prior versions with notes until the assessment is deleted. Sharing exposes current notes to reviewers. Check reports before sharing and omit secrets and personal details.'],
+ privacy:['Privacy','Choose where your records live.', 'Guest reviews stay unencrypted in this browser. Clearing site data removes them. Anyone using the profile may see them.','The website quality check reads selected pages from your browser or from files you choose. Saving a website check keeps up to 30 reports per starting URL in this browser. Repeat checks run while the checker is open and catch up once on return. Delete history to stop them. On the hosted site, verified account reviews sync through Firebase. Only reports you explicitly copy to your account include website results. File contents and browser schedules stay local. Workspaces retain up to 10 prior versions with notes until the assessment is deleted. Sharing exposes current notes to reviewers. Check reports before sharing and omit secrets and personal details.'],
  terms:['Terms of use','Review only records you are authorized to use.', 'Use redacted references. Keep original documents with their owner. Check your scope before requesting a review.','Reports describe documentation at the time of review. They do not establish compliance or independent certification.']
 }
 export function Public({page,user,connected}){
