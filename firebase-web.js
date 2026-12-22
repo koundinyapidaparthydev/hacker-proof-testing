@@ -2,6 +2,7 @@ import {initializeApp} from 'firebase/app'
 import {initializeAuth,browserLocalPersistence,createUserWithEmailAndPassword,
   signInWithEmailAndPassword,signOut,sendEmailVerification,sendPasswordResetEmail,onAuthStateChanged} from 'firebase/auth'
 import {getFirestore,doc,collection,getDoc,getDocs,runTransaction,serverTimestamp} from 'firebase/firestore/lite'
+import {verifyCertificate,reviewStatus,retire} from './cloud-certificates.js'
 import {makeReview,summarize} from './review.js'
 import {grade} from './grading.js'
 import {saveLocalVersion} from './review-history.js'
@@ -34,6 +35,8 @@ const unpack=d=>({...JSON.parse(d.data().payload),id:d.id,version:d.data().versi
 const pack=(value,version)=>({payload:JSON.stringify(value),version,modified:serverTimestamp()})
 
 async function handle(path,body,user) {
+  const verification=path.match(/^\/api\/certificates\/verify\/([a-f0-9-]{36})$/)
+  if(verification) return verifyCertificate(verification[1])
   const {auth,db}=await (ready ??= connect().catch(e=>{ready=null;throw e}))
   const session=()=>profile(auth.currentUser)
   if(path==='/api/session') return {user:session(),requireMail:false}
@@ -57,13 +60,19 @@ async function handle(path,body,user) {
   const list=async kind=>(await getDocs(ref(kind))).docs.sort((a,b)=>b.data().modified.toMillis()-a.data().modified.toMillis()).map(unpack)
   if(path.startsWith('/api/reviews?')) {
     const selected=new URL(path,location.origin).searchParams.get('selected')
-    const items=(await list('reviews')).map(({history,records,...item})=>{
+    const reminders=[]
+    const items=await Promise.all((await getDocs(ref('reviews'))).docs
+      .sort((a,b)=>b.data().modified.toMillis()-a.data().modified.toMillis()).map(async found=>{
+      const {history,records,...item}=unpack(found)
+      const {ticket,returnReason,certificateId}=found.data()
+      const certificate=certificateId?await verifyCertificate(certificateId):null
+      if(certificate?.reminder) reminders.push({id:item.id,reminder:certificate.reminder})
       const review={...item,records}
       const {reviewed,percent,actions,rows,count}=summarize(review)
-      return {...item,owner:user.id,grade:grade(review),progress:{reviewed,percent,total:rows.length,
+      return {...item,requested:!!ticket,returnReason,certificate,owner:user.id,grade:grade(review),progress:{reviewed,percent,total:rows.length,
         pending:count('pending'),action:actions.length,supported:count('supported')},...(item.id===selected?{records}:{})}
-    })
-    return {items,user,reminders:[]}
+    }))
+    return {items,user,reminders}
   }
   if(path==='/api/sites'&&!body) return {sites:await list('sites')}
   if(path==='/api/sites') {
@@ -99,7 +108,19 @@ async function handle(path,body,user) {
       return copy?{item:result,copied:true}:result
     })
   }
-  const match=path.match(/^\/api\/(reviews|sites)\/([\w-]+)\/(save|history|remove)$/)
+  const cert=path.match(/^\/api\/certificates\/review\/([\w-]+)(?:\/(revoke|change))?$/)
+  if(cert){
+    const target=doc(ref('reviews'),cert[1])
+    if(!cert[2]) return reviewStatus(db,target)
+    if(!body?.id) throw Error(conflict)
+    return runTransaction(db,async tx=>{
+      const found=await tx.get(target)
+      if(!found.exists()) throw Error(conflict)
+      await retire(tx,db,found.data(),body.id)
+      return {status:'revoked'}
+    })
+  }
+  const match=path.match(/^\/api\/(reviews|sites)\/([\w-]+)\/(save|history|remove|request)$/)
   if(!match) throw Error('This action requires the reviewer service.')
   const [,kind,id,action]=match
   const target=doc(ref(kind),id)
@@ -112,11 +133,31 @@ async function handle(path,body,user) {
   return runTransaction(db,async tx=>{
     const found=await tx.get(target)
     if(!found.exists()||found.data().version!==body.version) throw Error(conflict)
-    if(action==='remove'){tx.delete(target);return {ok:true}}
+    if(action==='remove'){
+      await retire(tx,db,found.data())
+      tx.delete(target)
+      return {ok:true}
+    }
+    if(kind!=='reviews') throw Error('Unknown action.')
     const current=unpack(found)
+    const version=current.version+1
+    const previous=found.data()
+    const cleared={version,owner:user.id,certificate:null,returnReason:null,requested:false}
+    if(action==='request') {
+      if(previous.certificateId || body.requested!==!previous.ticket) throw Error(conflict)
+      const value=pack(current,version)
+      if(body.requested){
+        value.ticket=crypto.randomUUID()
+        tx.set(doc(db,'reviewQueue',value.ticket),{owner:user.id,reviewId:id,version,submitted:serverTimestamp()})
+      }else await retire(tx,db,previous)
+      tx.set(target,value)
+      return {...current,...cleared,requested:body.requested}
+    }
     const next=saveLocalVersion(current,{...current,records:body.records})
-    if(next!==current) tx.set(target,pack(next,current.version+1))
-    return {...next,version:current.version+Number(next!==current),owner:user.id}
+    if(next===current) return {...current,owner:user.id}
+    await retire(tx,db,previous)
+    tx.set(target,pack(next,version))
+    return {...next,...cleared}
   })
 }
 

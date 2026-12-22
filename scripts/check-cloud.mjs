@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {exerciseCertificates} from './check-certificates.mjs'
 import {chromium} from 'playwright'
 
 const project='hacker-proof-7ba1a'
@@ -174,9 +175,7 @@ try{
  await click(second,'Delete history')
  await second.locator('#site').waitFor()
  await p.goto(review)
- await click(p,'Delete assessment')
- await p.getByRole('dialog').getByRole('button',{name:/Delete/}).click()
- await p.getByRole('heading',{name:'Assessment dashboard'}).waitFor()
+ await exerciseCertificates({p,a,b,newPage,admin,store,click,edit,noOverflow})
  for(const kind of ['reviews','sites']){
    const r=await fetch(store+a.localId+'/'+kind,{headers:{Authorization:'Bearer '+a.idToken}})
    assert.equal((await r.json()).documents?.length||0,0)

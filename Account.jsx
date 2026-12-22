@@ -56,6 +56,7 @@ export function SignIn({ onLogin, mode, token, requireMail }) {
     <footer>{mode==='sign-in' && <button type="button" onClick={()=>location.hash='#/sign-up'}>Create account</button>}
     <button disabled={busy} className="primary">{recover?'Send reset link':finish?'Save password':invite?'Send verification link':register?'Register':'Sign in'}<ArrowRight/></button></footer></>}
     {mode==='sign-in'?<a href="#/forgot">Forgot password?</a>:<a href="#/sign-in">Back to sign in</a>}
+    {hostedAccounts && notice && !finish && <p>Can’t find the email? Check Spam or Junk for a message from <b>noreply@hacker-proof-7ba1a.firebaseapp.com</b>.</p>}
     {hostedAccounts && notice && <p><a href="#/sign-in" onClick={()=>notify('')}>Return to sign in</a></p>}
     {register && !hostedAccounts && <p><a href="#/sign-up" onClick={()=>notify('')}>Register again to resend verification</a></p>}
   </form>
@@ -72,7 +73,7 @@ export function Account({ user, onLogout, api }) {
       <b>{user.email} · {user.role === 'admin' ? 'Administrator' : 'Customer'}</b>
       Account ID: {user.id}
     </div>
-    <p>Account assessments sync across devices. Use redacted documentation only. {!user.cloud && 'A review request shares that assessment with administrators.'}</p>
+    <p>Account assessments sync across devices. Use redacted documentation only. A review request shares the current decisions and notes with administrators.</p>
     {error && <p role="alert">{error}</p>}
     <footer><button onClick={logout}><LogOut/>Sign out</button></footer>
   </>

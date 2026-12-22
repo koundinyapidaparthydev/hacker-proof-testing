@@ -278,10 +278,10 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       <Summary summary={summary}/>
       <Certificates key={`${current}:${review.version}`} api={api} review={review} user={user} refresh={refresh}/>
       <EvidencePlan review={review} signedIn={Boolean(user)} edit={row => setModal({ row })}/>
-      {user && !user.cloud && <section className="review-operations">
+      {user && <section className="review-operations">
         {readonly ? <strong>Administrator review · Read-only evidence</strong> : <>
-          <button onClick={() => setModal('insights')}>Collection &amp; analysis</button>
-          <button onClick={() => setModal('request')}>{review.requested ? 'Withdraw review request' : 'Request certificate review'}</button>
+          {!user.cloud && <button onClick={() => setModal('insights')}>Collection &amp; analysis</button>}
+          {(!user.cloud || !review.certificate) && <button onClick={() => setModal('request')}>{review.requested ? 'Withdraw review request' : 'Request certificate review'}</button>}
         </>}
       </section>}
       <Controls key={current} summary={summary} edit={row => setModal({ row })}/>
@@ -342,7 +342,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     </Dialog>}
     {modal === 'evidence' && <Dialog title="Import evidence" onClose={close}>
       {error && <p role="alert">{error}</p>}
-      {review.requested && <p>Changing evidence withdraws the request and invalidates any certificate.</p>}
+      {(review.requested || review.certificate) && <p>Changing evidence withdraws the request and invalidates any certificate.</p>}
       <EvidenceForm review={review} onSave={replaceReview} close={close} user={user}/>
     </Dialog>}
     {modal?.create && <Dialog title="New assessment" onClose={close}>
@@ -351,7 +351,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     </Dialog>}
     {modal?.row && <Dialog title={modal.row.title} onClose={()=>{if(!readonly)signal('back');close()}}>
       {error && <p role="alert">{error}</p>}
-      <ReviewForm guidance={guidance.level} user={user} requested={review.requested} readonly={readonly} row={modal.row} close={close} onSave={({ status, note }) => {
+      <ReviewForm guidance={guidance.level} user={user} requested={review.requested || !!review.certificate} readonly={readonly} row={modal.row} close={close} onSave={({ status, note }) => {
         if (status === modal.row.status && note.trim() === modal.row.note) return close()
         replaceReview(updateRecord(review, modal.row.id, status, note))
       }}/>
@@ -404,7 +404,7 @@ function Root() {
     }
   }, [verify])
   if (!verify && ['about','privacy','terms','methodology','home'].includes(page.page) && (page.page !== 'home' || !portable || location.hash === '#/' || import.meta.env.DEV) && !new URLSearchParams(location.search).has('billing')) return <Public page={page.page} user={user} connected={connected}/>
-  if (firebaseHosting && (verify || guestHosting && page.page === 'sign-in')) return <>
+  if (guestHosting && (verify || page.page === 'sign-in')) return <>
     <header className="site-header"><nav className="between"><Brand href="./"/></nav></header>
     <main className="sign-page">
       <section className="preview-card">
