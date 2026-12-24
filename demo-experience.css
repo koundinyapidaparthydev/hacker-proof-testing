@@ -1,0 +1,38 @@
+.demo-experience .demo-notice {
+  margin: 18px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid #f35f42;
+  background: #eae6df;
+  color: #514b44;
+  font-size: 14px;
+}
+.demo-experience .demo-kicker {
+  color: #a5371d;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.demo-experience .intro h1 {
+  font-weight: 820;
+  letter-spacing: -.05em;
+}
+.demo-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  margin: 0 0 18px;
+  border: 1px solid #d5d0c8;
+  background: #fffdf9;
+  border-radius: 4px;
+}
+.demo-guide strong { font-size: 17px; }
+.demo-guide p { margin: 4px 0 0; color: #585550; font-size: 14px; }
+.demo-guide button { flex-shrink: 0; color: #202020; background: #ff6545; border-radius: 3px; }
+#demo-controls { scroll-margin-top: 16px; }
+@media (max-width: 600px) {
+  .demo-guide { align-items: flex-start; flex-direction: column; }
+}
