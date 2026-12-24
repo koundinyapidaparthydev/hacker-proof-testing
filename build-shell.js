@@ -18,7 +18,7 @@ const portable = readFileSync(`${output}/index.html`, 'utf8')
   .replace('<head>', `<head>\n    ${policy}`)
   .replace('</body>', () => `<pre hidden id="third-party-notices">${notices}${firebaseNotice}</pre></body>`)
 writeFileSync(`${output}/hackerproof.html`, portable)
-writeFileSync(`${output}/index.html`, portable.replace("connect-src 'none'", firebase ? "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com" : "connect-src 'self'").replace('</head>', `
+writeFileSync(`${output}/index.html`, portable.replace("connect-src 'none'", firebase ? "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.workers.dev" : "connect-src 'self'").replace('</head>', `
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">

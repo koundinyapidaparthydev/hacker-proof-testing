@@ -1,0 +1,30 @@
+.hp-public{--paper:#f5f4f0;--signal:#ff6343;--accent:#ca3718;--navy:#1e1e1e}
+.hp-public .hp-public-header{border-bottom:1px solid #d2d0c9}
+.hp-public .hp-public-header nav{display:flex;justify-content:space-between;align-items:center;width:min(1180px,90%);margin:auto}
+.hp-public-brand{display:flex;align-items:center;gap:9px;font-size:23px;font-weight:800;letter-spacing:-.04em}
+.hp-public-brand span{color:#ca3718;display:grid;place-items:center}
+.hp-public-link{display:flex;align-items:center;gap:8px}
+.hp-public-main{padding:clamp(30px,5vw,75px) 0}
+.hp-public-eyebrow{display:flex;gap:8px;align-items:center;text-transform:uppercase;font:650 12px ui-monospace,monospace!important;color:#aa3016!important}
+.hp-public-hero h1{margin:18px 0!important}
+.hp-public-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);gap:24px;margin-top:30px;align-items:start}
+.hp-public-card{background:#fffefa;border:1px solid #d2d0c9;padding:24px;min-width:0}
+.hp-public-card h2{font-size:clamp(24px,3vw,38px);margin:0 0 12px}
+.hp-public-card h3{font-size:18px;margin:0 0 5px}
+.hp-public-cardhead{display:flex;align-items:center;gap:12px}
+.hp-public-cardhead>svg,.hp-public-step>span{color:#aa3016}
+.hp-public-card p{font-size:15px;line-height:1.5;margin:6px 0 12px}
+.hp-public label{display:block;font-size:14px;font-weight:650;margin:12px 0 6px}
+.hp-public input,.hp-public select{width:100%;padding:12px;border:1px solid #aaa69e;border-radius:2px;background:white;color:#1e1e1e;font:15px ui-monospace,monospace}
+.hp-public button{display:inline-flex;gap:8px;align-items:center;background:#ff6343;color:#1e1e1e;border:0;padding:12px 15px;font-weight:750;cursor:pointer;margin:8px 0}
+.hp-public button:disabled{opacity:.5;cursor:not-allowed}
+.hp-public-card .hp-public-hint{font:12px/1.5 ui-monospace,monospace;color:#555}
+.hp-public-proof,.hp-public-result{border-top:1px solid #d2d0c9;margin-top:16px;padding-top:16px}
+.hp-public-proof code,.hp-public-result pre{display:block;overflow-wrap:anywhere;white-space:pre-wrap;background:#eeeae2;padding:12px;font-size:13px}
+.hp-public-step{display:flex;gap:12px;padding:14px 0;border-top:1px solid #d2d0c9}
+.hp-public-error{color:#a32916}
+.hp-public-progress{display:flex;gap:8px;align-items:center}
+.hp-public-progress svg{animation:hp-review-spin 1s linear infinite}
+@keyframes hp-review-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.hp-public-progress svg{animation:none}}
+@media(max-width:720px){.hp-public-grid{grid-template-columns:1fr}.hp-public-card{padding:16px}}

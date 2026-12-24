@@ -1,0 +1,118 @@
+import React, { useEffect, useState } from 'react'
+import { ShieldCheck, Globe, FileCheck2, Search, ArrowRight, LockKeyhole, LoaderCircle, Download } from 'lucide-react'
+import './live-review.css'
+
+const api = 'https://kp-live-demo.live-demo-service.workers.dev'
+
+export function PublicLanding() {
+  const [url, setUrl] = useState('')
+  const [method, setMethod] = useState('html')
+  const [proof, setProof] = useState(null)
+  const [verified, setVerified] = useState(false)
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [result, setResult] = useState('')
+  const [remaining, setRemaining] = useState(null)
+  const [session, setSession] = useState('')
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.hash.slice(1))
+    const token = params.get('demo_session')
+    if (token) {
+      localStorage.setItem('live-demo-session', token)
+      history.replaceState(null, '', './#/live-review')
+    }
+    setSession(token || localStorage.getItem('live-demo-session') || '')
+  }, [])
+
+  useEffect(() => {
+    if (!session) return
+    fetch(api + '/quota', { headers: { Authorization: 'Bearer ' + session } })
+      .then(r => r.json()).then(q => setRemaining(q.remaining)).catch(() => {})
+  }, [session])
+
+  async function call(path, body) {
+    if (!session) {
+      location.href = api + '/session?return=' + encodeURIComponent(location.origin + location.pathname + '?live-review=1')
+      throw new Error('Opening a private demo session.')
+    }
+    const r = await fetch(api + path, { method: 'POST', headers: {
+      Authorization: 'Bearer ' + session, 'Content-Type': 'application/json'
+    }, body: JSON.stringify(body) })
+    const data = await r.json()
+    if (!r.ok) throw new Error(data.error || 'The request could not be completed.')
+    return data
+  }
+
+  async function run(step) {
+    setError(''); setBusy(step)
+    try {
+      if (step === 'token') {
+        setProof(await call('/ownership/start', { url }))
+        setVerified(false); setResult('')
+      } else if (step === 'verify') {
+        await call('/ownership/verify', { url, method })
+        setVerified(true)
+      } else {
+        const data = await call('/test', { app: 'hackerproof', input: '', url, question: '' })
+        setResult(data.result); setRemaining(data.remaining)
+      }
+    } catch (e) { setError(e.message) }
+    finally { setBusy('') }
+  }
+
+  function download() {
+    const blob = new Blob([result], { type: 'text/plain' })
+    const href = URL.createObjectURL(blob)
+    const a = document.createElement('a'); a.href = href; a.download = 'hackerproof-review.txt'; a.click()
+    setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+
+  return <div className="public hp-public">
+    <header className="hp-public-header"><nav>
+      <a className="hp-public-brand" href="./"><span><ShieldCheck size={23}/></span>HackerProof</a>
+      <a className="hp-public-link" href="./">Back to homepage <ArrowRight size={16}/></a>
+    </nav></header>
+    <main className="hp-public-main">
+      <section className="hp-public-hero">
+        <p className="hp-public-eyebrow"><ShieldCheck size={15}/> Website evidence review</p>
+        <h1>Review your website.</h1>
+        <p>Verify your website, review the evidence available on its public page, and download a clear summary of findings.</p>
+      </section>
+      <div className="hp-public-grid">
+        <section className="hp-public-card">
+          <div className="hp-public-cardhead"><Globe size={21}/><div><h2>Start a website review</h2><p>Use a website you control.</p></div></div>
+          <label htmlFor="hp-url">Website address</label>
+          <input id="hp-url" type="url" placeholder="https://example.com" value={url} disabled={!!busy}
+            onChange={e => { setUrl(e.target.value); setProof(null); setVerified(false); setResult(''); setError('') }}/>
+          <p className="hp-public-hint">We review the exact HTTPS host you verify.</p>
+          {!proof && <button disabled={!url || !!busy} onClick={() => run('token')}>Get verification token <ArrowRight size={16}/></button>}
+          {proof && !verified && <div className="hp-public-proof">
+            <h3>Verify ownership</h3>
+            <label htmlFor="hp-method">Verification method</label>
+            <select id="hp-method" value={method} onChange={e => setMethod(e.target.value)}>
+              <option value="html">Website file</option><option value="dns">DNS TXT record</option>
+            </select>
+            <p>{method === 'html' ? 'Publish a file at this path with the token as its contents.' : 'Add this TXT record to your domain’s DNS.'}</p>
+            <code>{method === 'html' ? proof.path : proof.dns}<br/>{proof.token}</code>
+            <button disabled={!!busy} onClick={() => run('verify')}>Verify ownership</button>
+          </div>}
+          {verified && <><p className="hp-public-verified"><ShieldCheck size={17}/> Ownership verified</p>
+            <button disabled={!!busy || remaining === 0} onClick={() => run('review')}>Review public evidence <ArrowRight size={16}/></button></>}
+          {busy && <div className="hp-public-progress" role="status"><LoaderCircle size={19}/>{busy === 'review' ? 'Reading public evidence and preparing your summary…' : 'Checking verification details…'}</div>}
+          {error && <p role="alert" className="hp-public-error">{error}</p>}
+          {result && <section className="hp-public-result"><h3>Evidence summary</h3><pre>{result}</pre><button onClick={download}><Download size={16}/> Download summary</button></section>}
+          <p className="hp-public-hint">Two live tests per browser every 24 hours across demos.{remaining !== null ? ' ' + remaining + ' remaining.' : ''} Public page evidence is sent to Google Gemini.</p>
+        </section>
+        <aside className="hp-public-card hp-public-steps">
+          <h2>What happens next</h2>
+          {[[LockKeyhole,'Verify ownership','Publish a file or DNS record to confirm control of the host.'],
+            [Search,'Review public evidence','Read the page and available response headers within the verified host.'],
+            [FileCheck2,'Get a summary','Review observations and limitations. Download the result for your records.']].map(([Icon,title,text]) =>
+            <div className="hp-public-step" key={title}><span><Icon size={19}/></span><div><h3>{title}</h3><p>{text}</p></div></div>)}
+          <p className="hp-public-hint">This review does not certify a site’s security.</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+}

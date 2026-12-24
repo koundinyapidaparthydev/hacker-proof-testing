@@ -181,6 +181,7 @@ function Home({ user }) {
         <div className="links">
           {hosted && <a className="ink" href="./website.html">Check a website <ArrowRight/></a>}
           <a className={hosted ? undefined : 'ink'} href="#/demo">Try the demo</a>
+          {hosted && <a href="#/live-review">Live evidence review <ArrowUpRight/></a>}
           <a href={user ? '#/workspace' : '#/local'}>{user ? 'My workspace' : 'Start a guest review'} <ArrowUpRight/></a>
         </div>
       </div>

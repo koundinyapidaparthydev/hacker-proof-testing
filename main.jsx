@@ -24,6 +24,7 @@ import { Certificates, Verification } from './Certificates.jsx'
 import { EvidencePlan } from './EvidencePlan.jsx'
 import { Brand, Dialog, ReviewForm, Summary, Controls, assetIcons } from './ui.jsx'
 import { Public } from './Public'
+import { PublicLanding as LiveReview } from './LiveReview'
 import { Demo, SignInPage } from './Landing.jsx'
 import { Dashboard, GuidePlayer, toCard } from './Dashboard.jsx'
 
@@ -34,6 +35,7 @@ const portable = location.protocol === 'file:' || !document.querySelector('link[
 const guestHosting = firebaseHosting && !hostedAccounts
 
 function route() {
+  if (new URLSearchParams(location.search).has('live-review') || location.hash === '#/live-review') return { page: 'live-review' }
   const [path, query = ''] = (location.hash.replace(/^#/, '') || '/').split('?')
   const hash = path
   const view = new URLSearchParams(query).get('view')
@@ -403,6 +405,7 @@ function Root() {
       window.removeEventListener('hp-cloud-session',sessionChanged)
     }
   }, [verify])
+  if (page.page === 'live-review' && !verify) return <LiveReview/>
   if (!verify && ['about','privacy','terms','methodology','home'].includes(page.page) && (page.page !== 'home' || !portable || location.hash === '#/' || import.meta.env.DEV) && !new URLSearchParams(location.search).has('billing')) return <Public page={page.page} user={user} connected={connected}/>
   if (guestHosting && (verify || page.page === 'sign-in')) return <>
     <header className="site-header"><nav className="between"><Brand href="./"/></nav></header>
