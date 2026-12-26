@@ -22,6 +22,9 @@
 .public .ink:hover { transform:translate(-2px,-2px); box-shadow:4px 4px #222; text-decoration:none }
 .public a svg { transition:transform .3s var(--ease) }
 .public .ink:hover svg { transform:translateX(4px) }
+.public .links .website-cta { display:inline-flex; align-items:center; gap:9px; padding:13px 17px; border:1px solid #aaa69e; background:transparent; color:var(--navy); font-size:13px; transition:box-shadow .2s,transform .2s }
+.public .links .website-cta:hover { transform:translate(-2px,-2px); box-shadow:4px 4px #222; text-decoration:none }
+.public .links .demo-cta { min-height:48px; box-sizing:border-box }
 .public .links a:last-child:hover svg { transform:translate(3px,-3px) }
 .public h1,.public h2 {
   font:880 clamp(44px,5.3vw,82px)/.97 "Inter Variable",sans-serif;
@@ -38,7 +41,7 @@
 }
 .pitch>b { text-transform:uppercase }
 .public .pitch h1 { font-size:min(5.18vw,68px); letter-spacing:-.064em; line-height:1.01; margin:26px 0 }
-.pitch h1 span { display:block; animation:hp-type .74s var(--ease) both }
+.pitch h1 span { display:block; animation:hp-type .7s var(--ease) both }
 .pitch h1 span:nth-child(2) { animation-delay:.085s }
 .pitch h1 span:nth-child(3) { animation-delay:.17s }
 .pitch em { font-style:normal; color:#d43816; position:relative }
@@ -117,9 +120,7 @@
 .timeline i { display:block; height:100%; transform-origin:left }
 .walk:not([data-mode=manual]) .timeline i { animation:hp-fill 4.6s linear both }
 .walk[data-mode=paused] .timeline i,.walk[data-visible=false] .timeline i { animation-play-state:paused }
-.walk[data-visible=false] .deck *,.walk[data-visible=false] .deck::before,.walk[data-visible=false] .deck::after {
-  animation-play-state:paused;
-}
+/* Only the timeline waits off screen. Pausing entrances would leave a partly visible card blank on phones. */
 .walk[data-mode=manual] .account-grid i { animation-delay:calc(var(--i)*.01s) }
 .walk[data-mode=manual] .stamp { animation-delay:.5s }
 .walk[data-mode=paused] .deck *,.walk[data-mode=paused] .deck::before,.walk[data-mode=paused] .deck::after {
@@ -151,7 +152,8 @@
 .method p span { display:block; padding:20px 14px }
 
 @keyframes hp-enter { from { opacity:0; transform:translateY(16px) } }
-@keyframes hp-type { from { clip-path:inset(0 0 100%); transform:translateY(.68em) } to { clip-path:inset(-25% -10%) } }
+/* No clipping or fully transparent frame: the headline is readable from the first paint. */
+@keyframes hp-type { from { opacity:.25; transform:translateY(.4em) rotate(1.2deg) } }
 @keyframes hp-pencil { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
 @keyframes hp-paper { from { opacity:0; transform:translateY(28px) rotateX(-24deg) rotateZ(-5deg) } }
 @keyframes hp-fan { from { transform:translateY(14px) rotate(0deg) } }
@@ -219,3 +221,71 @@
 .public .release-path:is(:hover,:focus-visible) span{text-decoration:underline;text-underline-offset:5px}
 .public .release-path:hover svg{transform:translate(3px,-3px)}
 @media(max-width:760px){.public .release-path{flex-direction:column;align-items:flex-start}}
+
+/* Showcase motion: same paper, ink and coral. Everything here stops with reduced motion. */
+.hero { position:relative; isolation:isolate }
+.hero-glow {
+  position:absolute; z-index:-1; inset:0 -4% 0; pointer-events:none;
+  background:linear-gradient(90deg,#1e1e1e0d 1px,transparent 1px),linear-gradient(#1e1e1e0d 1px,transparent 1px);
+  background-size:44px 44px; animation:hp-grid 16s linear infinite;
+  mask-image:radial-gradient(ellipse at 35% 45%,#000 10%,transparent 68%);
+}
+.hero-glow::after {
+  content:""; position:absolute; width:42%; aspect-ratio:1; left:4%; top:8%; border-radius:50%;
+  background:radial-gradient(circle,#ff634333,transparent 66%); animation:hp-drift 11s ease-in-out infinite alternate;
+}
+.pitch em svg { animation:hp-redraw 6s .65s var(--ease) infinite both }
+.stage { position:relative; min-width:0 }
+.chip {
+  position:absolute; z-index:2; display:flex; align-items:center; gap:7px; padding:9px 12px; background:#fffefa; color:#1e1e1e;
+  border:1px solid #1e1e1e; box-shadow:4px 4px #1e1e1e; font:700 11px/1 ui-monospace,monospace; text-transform:uppercase; letter-spacing:.04em;
+  pointer-events:none; animation:hp-float 5s ease-in-out infinite;
+}
+.chip svg { width:15px; height:15px; color:#15644c }
+.chip-a { left:-30px; bottom:92px }
+.chip-b { right:-20px; top:-18px; animation-delay:-2.4s }
+.chip-b svg { color:#ba3213 }
+.public :is(main>.ticker) { width:100vw; margin-left:calc(50% - 50vw) }
+.public { overflow-x:clip }
+.facts { display:grid; grid-template-columns:repeat(4,1fr); padding:44px 0; gap:20px }
+.facts div { border-top:3px solid #1e1e1e; padding-top:12px }
+.facts div:nth-child(even) { border-color:var(--signal) }
+.facts strong { display:block; font:880 clamp(40px,5vw,68px)/1 "Inter Variable",sans-serif; letter-spacing:-.06em }
+.facts>div>span { color:#55524d; font-size:14px; font-weight:600 }
+.public .scopes h2,.public .inside h2 { font-size:clamp(32px,3vw,44px); margin:12px 0 24px }
+.scopes { padding:20px 0 34px }
+.scope-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; perspective:900px }
+.public .scope-grid a {
+  position:relative; display:flex; flex-direction:column; gap:10px; padding:22px 20px 48px; background:#fffefa; border:1px solid #cfccc4;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)); transition:transform .18s,box-shadow .25s,border-color .25s;
+}
+.public .scope-grid a:is(:hover,:focus-visible) { text-decoration:none; border-color:#1e1e1e; box-shadow:7px 7px var(--signal) }
+.scope-grid strong { font-size:20px; letter-spacing:-.03em }
+.scope-grid span { font-size:14px; font-weight:450; color:#55524d; line-height:1.5 }
+.scope-grid a>svg:last-child { position:absolute; right:16px; bottom:16px }
+.scope-grid .page-drawing { width:108px }
+.scope-grid a:is(:hover,:focus-visible) .page-drawing { animation:hp-bob .7s var(--ease) }
+.inside { display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; border-top:1px solid #d2d0c9; padding:34px 0 44px }
+.public .inside p { margin:0 }
+.method>div h3 { position:relative }
+.method[data-revealed=true]>div h3::after {
+  content:""; position:absolute; left:0; bottom:0; height:2px; width:100%; background:var(--signal); transform-origin:left;
+  animation:hp-sweep 1.1s calc(.2s + var(--i)*.35s) var(--ease) both;
+}
+.public .release-path { position:relative; overflow:hidden }
+.release-path::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(105deg,transparent 40%,#ff634322 50%,transparent 60%); animation:hp-sheen 6s ease-in-out infinite }
+@keyframes hp-grid { to { background-position:44px 44px } }
+@keyframes hp-drift { to { transform:translate(70%,35%) scale(1.35) } }
+@keyframes hp-redraw { 0% { stroke-dashoffset:1 } 12%,88% { stroke-dashoffset:0; opacity:1 } 100% { stroke-dashoffset:0; opacity:0 } }
+@keyframes hp-float { 50% { transform:translateY(-10px) rotate(-2deg) } }
+@keyframes hp-bob { 40% { transform:translateY(-8px) rotate(-4deg) } }
+@keyframes hp-sweep { 0% { transform:scaleX(0) } 70% { opacity:1 } 100% { transform:scaleX(1); opacity:0 } }
+@keyframes hp-sheen { 0%,55% { transform:translateX(-100%) } 100% { transform:translateX(100%) } }
+@media(max-width:900px) {
+  .stage { margin-top:38px }
+  .stage .walk { margin-top:0 }
+  .chip { display:none }
+  .facts,.scope-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:480px) { .scope-grid { grid-template-columns:minmax(0,1fr) } }
+@media(prefers-reduced-motion:reduce){.public *,.public *::before,.public *::after{animation:none!important;transition:none!important}}

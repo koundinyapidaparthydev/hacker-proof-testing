@@ -1,0 +1,42 @@
+.arch-hero { margin-top:28px!important; padding:clamp(26px,5vw,60px); box-sizing:border-box; color:#fff;
+  background:linear-gradient(90deg,#ffffff0d 1px,transparent 1px),linear-gradient(#ffffff0d 1px,transparent 1px),#1e1e1e; background-size:28px 28px; animation:arch-grid 14s linear infinite }
+.public .arch-hero b { color:#ff947d; text-transform:uppercase }
+.public .arch-hero h1 { font-size:clamp(34px,6vw,72px); margin:14px 0 }
+.arch-hero h1 span { display:inline-block; animation:hp-type .7s cubic-bezier(.2,.72,.14,1) both }
+.arch-hero h1 span:last-child { color:#ff6343; animation-delay:.12s }
+.public .arch-hero p { color:#e2ded8; margin-bottom:20px }
+#root .arch-hero button { display:inline-flex; align-items:center; gap:8px; background:transparent; color:#fff; border:1px solid #ffffff66; border-radius:2px; box-shadow:none; min-height:44px; cursor:pointer }
+.arch-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:36px; align-items:start; padding:32px 0 50px }
+.arch-toc { position:sticky; top:14px; display:grid; gap:2px }
+.public nav.arch-toc { width:auto; padding:0; margin:0; align-items:stretch }
+#root .arch-toc button { display:flex; gap:10px; justify-content:flex-start; align-items:baseline; text-align:left; height:auto; min-height:40px; padding:9px 10px; border:0; border-left:3px solid transparent; border-radius:0; background:transparent; box-shadow:none; color:#1e1e1e; font-size:13px; font-weight:600; cursor:pointer; white-space:normal }
+#root .arch-toc button:is(:hover,:focus-visible) { background:#ffe1d7; border-color:#ff6343 }
+.arch-body { min-width:0 }
+.arch-body>section { border-top:1px solid #d2d0c9; padding:26px 0; scroll-margin-top:10px }
+.public .arch-body h2 { font-size:clamp(24px,3vw,38px); margin:0 0 16px; overflow-wrap:anywhere }
+.public .arch-body p { font-size:16px; max-width:74ch; margin:0 0 16px }
+.arch-body ul { padding-left:20px; line-height:1.65; max-width:80ch }
+.arch-body li { margin-bottom:8px; overflow-wrap:anywhere }
+.arch-body code { font:13px ui-monospace,monospace; background:#eeeae2; padding:1px 4px }
+.arch-diagram { margin:0 0 20px; padding:14px; background:#fffefa; border:1px solid #1e1e1e; box-shadow:7px 7px #ff6343; min-width:0 }
+.arch-canvas { overflow:auto; min-height:160px }
+.arch-canvas svg { display:block; height:auto; margin:auto }
+.arch-diagram[data-state=ready] .arch-canvas svg { animation:arch-draw .7s ease both }
+.arch-diagram summary { cursor:pointer; font-size:12px; font-weight:700; color:#8d2912; padding:8px 0 0 }
+.arch-diagram pre,.arch-body pre { overflow:auto; font:12px/1.5 ui-monospace,monospace; background:#eeeae2; padding:12px }
+.public .arch-diagram .arch-wait { font-size:13px; margin:0 }
+/* Moving dashes show the direction of requests on flowcharts and sequences. */
+.architecture[data-flow=true] .arch-canvas :is(.edgePaths path,.flowchart-link,line[class^=messageLine],path[class^=messageLine]) { stroke-dasharray:8 5!important; animation:arch-flow .9s linear infinite!important }
+.arch-table { overflow-x:auto; margin-bottom:18px }
+.arch-table table { width:100%; border-collapse:collapse; background:#fffefa; font-size:14px }
+.arch-table :is(th,td) { border:1px solid #d2d0c9; padding:11px 13px; text-align:left; vertical-align:top }
+.arch-table th { background:#1e1e1e; color:#fff }
+@keyframes arch-grid { to { background-position:28px 28px } }
+@keyframes arch-flow { to { stroke-dashoffset:-26 } }
+@keyframes arch-draw { from { opacity:0; transform:translateY(10px) } }
+@media(max-width:800px) {
+  .arch-layout { grid-template-columns:minmax(0,1fr); gap:14px; padding-top:18px }
+  .arch-toc { position:static; grid-template-columns:1fr 1fr }
+  .arch-hero { margin-top:14px!important }
+}
+@media(max-width:420px) { .arch-toc { grid-template-columns:minmax(0,1fr) } }

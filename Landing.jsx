@@ -8,6 +8,7 @@ import { Certificates } from './Certificates.jsx'
 import { Brand, Controls, Dialog, Report, ReviewForm, Summary } from './ui.jsx'
 import { SignIn } from './Account.jsx'
 import './demo-experience.css'
+import { HowItWorks } from './motion-kit'
 
 export function SignInPage({ connected, user, onLogin, requireMail, mode, token }) {
   return <>
@@ -30,6 +31,7 @@ export function Demo() {
   const [review, setReview] = useState(start)
   const [modal, setModal] = useState(null)
   const [report, setReport] = useState(false)
+  const [note, setNote] = useState(null)
   const summary = summarize(review)
   if (report) return <Report sample review={review} summary={summary} close={() => turnPage(() => setReport(false), true)}/>
   return <div className="demo-experience">
@@ -37,6 +39,7 @@ export function Demo() {
       <Brand href="#/"/>
       <span className="sample">Interactive demo</span>
       <button className="plain" onClick={() => setReview(structuredClone(sample))}>Reset</button>
+      <a href="#/architecture">Architecture</a>
       <a href="#/">Exit demo</a>
     </nav></header>
     <main>
@@ -55,14 +58,17 @@ export function Demo() {
         <div><strong>Try a review</strong><p>Choose a security control, record a decision, and see the report update.</p></div>
         <button onClick={() => { const controls = document.getElementById('demo-controls'); controls?.scrollIntoView({ behavior: 'smooth' }); controls?.focus({ preventScroll: true }) }}>Review controls ↓</button>
       </section>
+      <HowItWorks/>
       <Summary summary={summary}/>
       <Certificates review={review} user={null} refresh={() => {}}/>
       <EvidencePlan review={review} signedIn={false} demo edit={item => setModal(item)}/>
       <section id="demo-controls" tabIndex="-1" aria-label="Security controls"><Controls key={review.records.mfa?.status} summary={summary} edit={item => setModal(item)}/></section>
     </main>
+    <div className="demo-toast-area" role="status">{note && <p className="demo-toast" key={note.key} onAnimationEnd={() => setNote(null)}><b>Recorded</b> {note.title}. The report is updated.</p>}</div>
     {modal && <Dialog title={modal.title} onClose={() => setModal(null)}>
       <ReviewForm demo row={modal} close={() => setModal(null)} onSave={({ status, note }) => {
         setReview(updateRecord(review, modal.id, status, note))
+        setNote({ title: modal.title, key: Date.now() })
         setModal(null)
       }}/>
     </Dialog>}

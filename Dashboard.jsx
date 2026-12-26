@@ -14,6 +14,7 @@ import assessmentWebM from './assessment-guide.webm?inline'
 import evidenceMP4 from './evidence-guide.mp4?inline'
 import evidenceWebM from './evidence-guide.webm?inline'
 import './dashboard.css'
+import { HowItWorks } from './motion-kit'
 
 const guides = [
   {
@@ -213,6 +214,7 @@ export function Dashboard({ view = 'overview', setModal, temporary, ...portfolio
         </section>
       })}
     </section> : portfolio.items.length ? <Portfolio {...portfolio}/> : <Start create={create}/>}
+    {view === 'overview' && <HowItWorks/>}
     {view === 'overview' && <Guides play={guide => setModal({ guide })}/>}
     <div className="dashboard-note"><ShieldCheck/>Documentation only. HackerProof never visits links or inspects devices.</div>
   </div>

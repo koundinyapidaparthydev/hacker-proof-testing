@@ -178,3 +178,26 @@
 @media(prefers-reduced-motion:reduce) {
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation:none!important }
 }
+
+/* Dashboard arrival and hover motion. */
+.app-layout .dashboard-title>div h1 { text-transform:uppercase; animation:dash-rise .5s cubic-bezier(.2,.72,.14,1) both }
+.app-layout .dashboard>:is(.review-next,.start-panel,.portfolio,.inventory,.how-video,.guides) { animation:dash-rise .55s cubic-bezier(.2,.72,.14,1) both }
+.app-layout .dashboard>.how-video { animation-delay:.1s }
+.app-layout .dashboard>.guides { animation-delay:.18s }
+.app-layout .start-options button { transition:transform .2s,box-shadow .2s,border-color .2s; animation:dash-rise .45s both }
+.app-layout .start-options button:nth-child(2) { animation-delay:.07s }
+.app-layout .start-options button:nth-child(3) { animation-delay:.14s }
+.app-layout .start-options button:nth-child(4) { animation-delay:.21s }
+.app-layout .start-options button:hover,.app-layout .guide-grid button:hover,.app-layout .asset-list button:hover { transform:translate(-2px,-2px); box-shadow:5px 5px #ff6545; border-color:#202020 }
+.app-layout .guide-grid button,.app-layout .asset-list button { transition:transform .2s,box-shadow .2s,border-color .2s }
+.app-layout .portfolio-dial svg circle:last-child { animation:dash-dial 1.1s .2s cubic-bezier(.2,.72,.14,1) backwards }
+.app-layout .review-next { position:relative; overflow:hidden }
+.app-layout .review-next::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(105deg,transparent 40%,#ff654526 50%,transparent 60%); animation:dash-sheen 6s ease-in-out infinite }
+.app-layout .signal-dot { animation:dash-dot 1.8s ease-in-out infinite }
+.app-layout .dashboard-title .page-drawing { animation:dash-float 5s ease-in-out infinite }
+@keyframes dash-rise { from { opacity:0; transform:translateY(16px) } }
+@keyframes dash-dial { from { stroke-dasharray:0 100 } }
+@keyframes dash-sheen { 0%,55% { transform:translateX(-100%) } 100% { transform:translateX(100%) } }
+@keyframes dash-dot { 50% { opacity:.35; transform:scale(1.5) } }
+@keyframes dash-float { 50% { transform:translateY(-6px) rotate(-3deg) } }
+@media(prefers-reduced-motion:reduce) { .app-layout .dashboard *,.app-layout .dashboard *::after { animation:none!important; transition:none!important } }

@@ -2,6 +2,7 @@ import { Drawing } from './Motion'
 import React, { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Pause, Play, RotateCcw, Check, ArrowUpRight, Plus, CornerDownRight } from 'lucide-react'
 import { Brand } from './ui'
+import { CountUp, HowItWorks, Reveal, Ticker } from './motion-kit'
 import './public.css'
 
 const scenes = ['Evidence', 'Decision', 'Report']
@@ -164,10 +165,60 @@ function Method() {
   </section>
 }
 
+const examples = [
+  ['Multi-factor authentication', 'Supported'], ['Role-based access', 'Needs action'],
+  ['Encryption in transit', 'Supported'], ['Backup & recovery', 'Unreviewed'],
+  ['Audit logging', 'Supported'], ['Data retention', 'Needs action'],
+  ['Secret management', 'Supported'], ['Account offboarding', 'Unreviewed'],
+]
+
+const kinds = [
+  ['assessments', 'Website', 'Access, encryption, backups and release approvals.'],
+  ['assets', 'Mobile app', 'Permissions, storage, SDKs and distribution.'],
+  ['settings', 'Hardware', 'Custody, firmware, repair and retirement.'],
+  ['lock', 'Firewall', 'Policies, exceptions, changes and recertification.'],
+]
+
+// Pointer tilt is decoration only. Keyboard and touch users get the same static card.
+function tilt(event) {
+  if (event.pointerType !== 'mouse' || matchMedia(motionQuery).matches) return
+  const card = event.currentTarget
+  const { left, top, width, height } = card.getBoundingClientRect()
+  const leaving = event.type === 'pointerleave'
+  card.style.setProperty('--rx', leaving ? '0deg' : (.5 - (event.clientY - top) / height) * 8 + 'deg')
+  card.style.setProperty('--ry', leaving ? '0deg' : ((event.clientX - left) / width - .5) * 8 + 'deg')
+}
+
+function Scopes({ user }) {
+  return <Reveal as="section" className="scopes" aria-labelledby="scopes-title">
+    <h2 id="scopes-title">Pick what you review</h2>
+    <div className="scope-grid">{kinds.map(([drawing, name, text], index) =>
+      <a key={name} href={user ? '#/workspace' : '#/local'} onPointerMove={tilt} onPointerLeave={tilt} style={{ '--i': index }}>
+        <Drawing kind={drawing}/><strong>{name}</strong><span>{text}</span><ArrowUpRight/>
+      </a>)}</div>
+  </Reveal>
+}
+
+function Facts() {
+  return <Reveal as="section" className="facts" aria-label="What is inside">
+    {[[4, 'asset types'], [12, 'website controls'], [320, 'short lessons'], [10, 'saved versions per assessment']].map(([value, label]) =>
+      <div key={label}><strong><CountUp value={value}/></strong><span>{label}</span></div>)}
+  </Reveal>
+}
+
+function Inside() {
+  return <Reveal as="section" className="inside">
+    <div><b>Under the hood</b><h2>See how it is built</h2>
+      <p>The architecture, the live review flow and the privacy boundaries, drawn as animated diagrams.</p></div>
+    <a className="ink" href="#/architecture">Open the architecture <ArrowRight/></a>
+  </Reveal>
+}
+
 function Home({ user }) {
   const hosted = location.protocol !== 'file:' && (import.meta.env.DEV || document.querySelector('link[rel=manifest]'))
   return <>
     <section className="hero">
+      <div className="hero-glow" aria-hidden="true"/>
       <div className="pitch">
         <b>Security documentation review</b>
         <h1>
@@ -179,19 +230,28 @@ function Home({ user }) {
         </h1>
         <p>Review your records, flag missing evidence and build a report you can explain.</p>
         <div className="links">
-          {hosted && <a className="ink" href="./website.html">Check a website <ArrowRight/></a>}
-          <a className={hosted ? undefined : 'ink'} href={hosted ? "#/live-review" : "#/demo"}>Try the demo</a>
+          {hosted && <a className="website-cta" href="./website.html">Check a website <ArrowRight/></a>}
+          <a className="ink demo-cta" href={hosted ? "#/live-review" : "#/demo"}>Try the demo <ArrowRight/></a>
           <a href={user ? '#/workspace' : '#/local'}>{user ? 'My workspace' : 'Start a guest review'} <ArrowUpRight/></a>
         </div>
       </div>
-      <Walkthrough/>
+      <div className="stage">
+        <span className="chip chip-a" aria-hidden="true"><Check/> Policy referenced</span>
+        <span className="chip chip-b" aria-hidden="true"><ArrowUpRight/> Sign-off missing</span>
+        <Walkthrough/>
+      </div>
     </section>
+    <Ticker items={examples} label="Example control decisions"/>
+    <Facts/>
     {hosted && <a className="release-path" href="./website.html#demo">
       <div><b>INTERACTIVE REPORT · SAMPLE STORE</b><h2>What changed since the last release?</h2>
         <p>The score stayed at 79. See which two checks broke and which two improved.</p></div>
       <span>Compare releases <ArrowUpRight/></span>
     </a>}
     <Method/>
+    <Scopes user={user}/>
+    <HowItWorks/>
+    <Inside/>
   </>
 }
 const info={
@@ -202,12 +262,12 @@ const info={
 }
 export function Public({page,user,connected}){
  const article=info[page]
- return <div className="public"><header><nav><Brand/><a href="#/methodology">How it works</a><a href="#/about">About</a>
+ return <div className="public"><header><nav><Brand/><a href="#/methodology">How it works</a><a href="#/about">About</a><a href="#/architecture">Architecture</a>
  {connected&&!user&&<a href="#/sign-in">Sign in</a>}<a className="ink" href={connected&&!user?'#/sign-up':'#/workspace'}>{connected&&!user?'Create account':'Open workspace'}<ArrowUpRight/></a></nav></header>
  <main>{article ? <section className="essay" key={page}>
    <div className="essay-heading"><b>{article[0]}</b><Drawing kind={{about:'learning',methodology:'actions',privacy:'lock',terms:'reports'}[page]}/></div><h1>{article[1]}</h1>
    {article.slice(2).map(t => <p key={t}>{t}</p>)}
    <a href="#/demo">Explore the example →</a>
  </section> : <Home user={user}/>}</main>
- <footer><a href="#/">HackerProof</a>{Object.keys(info).map(k=><a href={'#/'+k} key={k}>{info[k][0]}</a>)}<a href="#/local">Local workspace</a></footer></div>
+ <footer><a href="#/">HackerProof</a>{Object.keys(info).map(k=><a href={'#/'+k} key={k}>{info[k][0]}</a>)}<a href="#/architecture">Architecture</a><a href="#/local">Local workspace</a></footer></div>
 }

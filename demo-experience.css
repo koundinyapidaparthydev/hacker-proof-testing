@@ -36,3 +36,32 @@
 @media (max-width: 600px) {
   .demo-guide { align-items: flex-start; flex-direction: column; }
 }
+
+/* The sample uses the same paper, ink and coral as the public pages. */
+.demo-experience { --accent:#a5371d; --navy:#202020; --muted:#585550; min-height:100vh; background:#f5f4f0; color:#202020; overflow-x:clip }
+.demo-experience>header { background:#fffefa; border-color:#dbd8d1 }
+.demo-experience>header a:not(.brand),.demo-experience>header .plain { color:#913019; font-weight:650 }
+.demo-experience>header .brand svg { color:#de3c18 }
+.demo-experience>header .sample { background:#fff0ea; border-color:#f3b9a8; color:#8d2912 }
+.demo-experience .intro h1 { font-size:clamp(32px,4.6vw,58px); text-transform:uppercase; line-height:1 }
+.demo-experience .intro>div:first-child { animation:demo-rise .55s cubic-bezier(.2,.72,.14,1) both }
+.demo-experience .demo-guide { animation:demo-rise .55s .1s cubic-bezier(.2,.72,.14,1) both; border-left:4px solid #ff6545 }
+.demo-experience .demo-guide button:hover { transform:translate(-2px,-2px); box-shadow:4px 4px #222 }
+.demo-experience .summary { background:#202020; border-radius:4px; animation:demo-rise .6s .2s cubic-bezier(.2,.72,.14,1) both }
+.demo-experience .summary .waves { stroke:#ff6545; animation:demo-wave 7s ease-in-out infinite alternate; transform-origin:right center }
+.demo-experience .summary span { color:#edeae6 }
+.demo-experience :is(.tabs button[aria-pressed=true],.tabs button[aria-selected=true]) { color:#a5371d; border-color:#ff6545 }
+.demo-experience :is(.actions button,.grade-explainer summary,details summary,.evidence-plan button) { color:#8d2912 }
+.demo-experience #demo-controls .table .row:not(.headings) { animation:demo-slide .45s cubic-bezier(.2,.72,.14,1) both; transition:background-color .2s,transform .2s }
+.demo-experience #demo-controls .table .row:not(.headings):hover { background:#fff0ea; transform:translateX(4px) }
+.demo-experience #demo-controls .table .row:not(.headings):nth-child(2n) { animation-delay:.05s }
+.demo-experience #demo-controls .table .row:not(.headings):nth-child(3n) { animation-delay:.1s }
+.demo-toast-area { position:fixed; left:16px; right:16px; bottom:18px; display:flex; justify-content:center; pointer-events:none; z-index:5 }
+.demo-toast { margin:0; max-width:520px; padding:13px 18px; background:#202020; color:#fff; box-shadow:5px 5px #ff6545; font-size:14px; animation:demo-toast 3.2s ease both }
+.demo-toast b { color:#ff947d; margin-right:6px }
+@keyframes demo-rise { from { opacity:0; transform:translateY(18px) } }
+@keyframes demo-slide { from { opacity:0; transform:translateX(-18px) } }
+@keyframes demo-wave { to { transform:scaleY(1.35) translateY(-4px) } }
+@keyframes demo-toast { 0% { opacity:0; transform:translateY(16px) } 10%,88% { opacity:1; transform:none } 100% { opacity:0 } }
+@media(max-width:600px) { .demo-experience>header nav { flex-wrap:wrap; height:auto; padding-block:10px; gap:8px } }
+@media(prefers-reduced-motion:reduce) { .demo-experience *,.demo-toast { animation:none!important; transition:none!important } }

@@ -29,6 +29,7 @@
   "devDependencies": {
     "@huggingface/tokenizers": "^0.2.0",
     "@playwright/test": "1.66.1",
+    "mermaid": "^13.0.0",
     "onnxruntime-web": "^1.31.1",
     "vite": "^8.4.4",
     "vite-plugin-singlefile": "^2.3.4"
