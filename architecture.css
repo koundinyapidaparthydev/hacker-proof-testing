@@ -27,6 +27,7 @@
 .public .arch-diagram .arch-wait { font-size:13px; margin:0 }
 /* Moving dashes show the direction of requests on flowcharts and sequences. */
 .architecture[data-flow=true] .arch-canvas :is(.edgePaths path,.flowchart-link,line[class^=messageLine],path[class^=messageLine]) { stroke-dasharray:8 5!important; animation:arch-flow .9s linear infinite!important }
+.arch-more>summary { cursor:pointer; font-size:13px; font-weight:700; color:#8d2912; min-height:44px; line-height:44px }
 .arch-table { overflow-x:auto; margin-bottom:18px }
 .arch-table table { width:100%; border-collapse:collapse; background:#fffefa; font-size:14px }
 .arch-table :is(th,td) { border:1px solid #d2d0c9; padding:11px 13px; text-align:left; vertical-align:top }

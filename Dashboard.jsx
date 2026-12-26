@@ -19,12 +19,10 @@ import { HowItWorks } from './motion-kit'
 const guides = [
   {
     id: 'scope', title: 'Create an assessment', mp4: assessmentMP4, webm: assessmentWebM,
-    description: 'Choose an asset type and set up your checklist.',
     transcript: 'Choose the asset type, then enter a company name and a link or nickname. For hardware, use a group nickname without device identifiers. Confirm you’re authorized to review the records. Select Create assessment to open the checklist.',
   },
   {
     id: 'review', title: 'Review evidence', mp4: evidenceMP4, webm: evidenceWebM,
-    description: 'Record decisions, plan follow-ups and export a report.',
     transcript: 'Open a control and compare the question with your records. If a handover needs approval, choose Needs action, add a redacted note and select Save review. Check the Action plan for follow-ups. Select View report, then Print / Save PDF.',
   },
 ]
@@ -87,7 +85,6 @@ export function Guides({ play }) {
       <button key={guide.id} onClick={() => play(guide)} aria-label={`Play ${guide.title}`}>
         <GuideArtwork id={guide.id}/>
         <span className="guide-info"><strong>{guide.title}</strong>
-          <small>{guide.description}</small>
           <span>0:16</span>
         </span>
       </button>)}</div>
@@ -99,7 +96,6 @@ function Start({ create }) {
     <img src={shield} alt=""/>
     <div>
       <h2>Start your first assessment</h2>
-      <p>Choose an asset to review its documentation, track evidence and build a report.</p>
       <div className="start-options">{Object.entries(assets).map(([type, item]) => {
         const Icon = assetIcons[type]
         return <button key={type} onClick={() => create(type)}><Icon/>{item.name}<ArrowUpRight/></button>
@@ -181,8 +177,7 @@ function ReviewNext({ items, open, create }) {
     </div>
     <div className="next-label"><span className="signal-dot"/> NEXT STEP</div>
     <div className="next-content">
-      <div><h2>{next ? `Continue ${next.company}` : 'Start an assessment'}</h2>
-        <p>{next ? 'Review the remaining evidence and keep your assessment moving.' : 'Choose an asset, review its documentation and track your decisions.'}</p></div>
+      <div><h2>{next ? `Continue ${next.company}` : 'Start an assessment'}</h2></div>
       <button className="primary" onClick={() => next ? open(next.id) : create('website')}>
         {next ? 'Continue review' : 'Create assessment'} <ArrowUpRight/>
       </button>
@@ -216,6 +211,6 @@ export function Dashboard({ view = 'overview', setModal, temporary, ...portfolio
     </section> : portfolio.items.length ? <Portfolio {...portfolio}/> : <Start create={create}/>}
     {view === 'overview' && <HowItWorks/>}
     {view === 'overview' && <Guides play={guide => setModal({ guide })}/>}
-    <div className="dashboard-note"><ShieldCheck/>Documentation only. HackerProof never visits links or inspects devices.</div>
+    <div className="dashboard-note"><ShieldCheck/>Documentation only. Links and devices are never scanned here.</div>
   </div>
 }

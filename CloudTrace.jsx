@@ -32,14 +32,17 @@ function ActivityLog({ events, running, analyzing, reported }) {
   if (!lines.length) lines.push('Opening a private review session')
   const failed = events.some(event => event.type === 'error')
   const list = useRef(null)
-  useEffect(() => { list.current.scrollTop = list.current.scrollHeight }, [lines.length])
-  return <div className="trace-log">
-    <h3>Activity</h3>
+  const toEnd = () => { list.current.scrollTop = list.current.scrollHeight }
+  useEffect(toEnd, [lines.length])
+  return <details className="trace-inventory-disclosure trace-log-disclosure" onToggle={toEnd}>
+    <summary><strong>Activity</strong><span>{lines.at(-1)}</span></summary>
+    <div className="trace-log">
     <ol ref={list} tabIndex="0" role="log" aria-label="Review activity">{lines.map((line, index) => {
       const latest = index === lines.length - 1
       return <li key={index} className={latest ? (failed ? 'is-failed' : (running || analyzing) ? 'is-latest is-working' : '') : ''}>{line}</li>
     })}</ol>
-  </div>
+    </div>
+  </details>
 }
 
 function ResourceCount({ icon: Icon, label, count }) {
@@ -47,16 +50,16 @@ function ResourceCount({ icon: Icon, label, count }) {
   return <div className="trace-resource-card"><span className="trace-resource-icon"><Icon size={17}/></span><strong>{count}</strong><span>{label}</span></div>
 }
 
-function CloudPipeline({ active, live, done, failed, collected }) {
+function CloudPipeline({ active, live, done, failed, collected, analyzing }) {
   const labels = {
     launch: 'Starting browser',
     load: 'Opening page',
     scroll: 'Capturing evidence',
     analysis: collected ? 'Evidence ready' : 'Preparing review'
   }
-  const step = failed ? 'Scan stopped' : done ? 'Report ready' : labels[stages[Math.min(active, 3)][0]]
+  const step = failed ? 'Scan stopped' : done ? 'Report ready' : analyzing ? 'Writing report' : labels[stages[Math.min(active, 3)][0]]
   return <div className={'trace-pipeline' + (live ? ' is-running' : '') + (failed ? ' has-failed' : '')} aria-label={'Cloud workflow: ' + step}>
-    <div className="trace-pipeline-head"><span className="trace-pipeline-orbit" aria-hidden="true"><i/><i/><i/></span><div><span className="trace-pipeline-kicker">CLOUD WORKFLOW</span><strong key={step} className="trace-step-label">{step}</strong></div><span className={'trace-pipeline-live' + (live ? ' is-live' : '')}>{done ? 'READY' : failed ? 'STOPPED' : live ? 'LIVE' : collected ? 'READY' : 'IDLE'}</span></div>
+    <div className="trace-pipeline-head"><span className="trace-pipeline-orbit" aria-hidden="true"><i/><i/><i/></span><div><span className="trace-pipeline-kicker">CLOUD WORKFLOW</span><h2 key={step} className="trace-step-label">{step}</h2></div><span className={'trace-pipeline-live' + (live ? ' is-live' : '')}>{done ? 'DONE' : failed ? 'STOPPED' : live ? 'LIVE' : collected ? 'YOUR TURN' : 'IDLE'}</span></div>
     <div className="trace-pipeline-track" role="list" aria-label="Review stages">
       <span className="trace-pipeline-rail" aria-hidden="true"><i style={{ '--trace-progress': `${done ? 100 : Math.max(0, active / 3 * 100)}%` }}/></span>
       {stages.map(([key, title], i) => <div key={key} role="listitem" className={'trace-pipeline-node' + (done || i < active ? ' is-complete' : i === active ? ' is-current' : '')}>
@@ -64,7 +67,6 @@ function CloudPipeline({ active, live, done, failed, collected }) {
         <span>{title}</span>
       </div>)}
     </div>
-    <div className="trace-pipeline-foot"><span className="trace-pipeline-pulse" aria-hidden="true"/><span>{done ? 'Review ready · human approval' : collected ? 'Evidence stays in this session' : 'Private · read-only'}</span><span className="trace-pipeline-counter">{done ? '4 / 4' : `${Math.min(active + (live ? 1 : 0), 4)} / 4`}</span></div>
   </div>
 }
 
@@ -84,11 +86,6 @@ export function CloudTrace({ events, running, analyzing = false, reported = fals
   const headings = new Set(frames.flatMap(f => f.headings.map(h => h.text).filter(Boolean))).size
   const links = new Set(frames.flatMap(f => f.links.map(l => l.href))).size
   return <section className="cloud-trace" aria-label="Cloud review activity">
-    <div className="trace-top">
-      <div><p className="trace-eyebrow"><Activity size={15}/> Public page scan</p>
-        <h2 key={done ? 'done' : collected ? 'collected' : failed ? 'failed' : running ? 'running' : 'idle'} className="trace-heading-enter">{done ? 'Report ready' : collected ? 'Evidence collected' : failed ? 'Scan stopped' : running ? 'Collecting evidence' : 'Page evidence'}</h2></div>
-      <span className={'trace-status ' + (running || analyzing ? 'is-live' : '')}>{running ? 'Live' : analyzing ? 'Analyzing' : done ? 'Complete' : collected ? 'Awaiting approval' : 'Stopped'}</span>
-    </div>
     {failure && <div className="trace-error" role="alert"><div><strong>{isRateLimited ? 'Cloud browser is temporarily busy' : 'The page review could not finish'}</strong><p>{isRateLimited ? 'The browser provider is limiting new sessions right now. Your page was not reviewed and this attempt did not use a credit. Wait a little, then try again.' : failure.message}</p></div>{onRetry && <button type="button" onClick={onRetry} disabled={running || analyzing}>Try again <ChevronRight size={16}/></button>}</div>}
     <div className="trace-grid">
       <div className="trace-visual">
@@ -104,14 +101,16 @@ export function CloudTrace({ events, running, analyzing = false, reported = fals
           {selected !== null && <button onClick={() => setSelected(null)}>Follow live</button>}
         </div>
       </div>
-      <CloudPipeline active={active} live={running || analyzing} done={done} failed={failed} collected={collected}/>
+      <div className="trace-side">
+        <CloudPipeline active={active} live={running || analyzing} done={done} failed={failed} collected={collected} analyzing={analyzing}/>
+        <div className="trace-stats" aria-live="polite">
+          {[[Monitor,frames.length,'Views'],[Eye,headings,'Headings'],[Globe,links,'Links']].map(([Icon,n,label]) =>
+            <div key={label}><Icon size={18}/><strong key={n} className="trace-count-enter">{n}</strong><span>{label}</span></div>)}
+        </div>
+      </div>
     </div>
     <ActivityLog events={events} running={running} analyzing={analyzing} reported={reported}/>
-    <div className="trace-stats" aria-live="polite">
-      {[[Monitor,frames.length,'Views'],[Eye,headings,'Headings'],[Globe,links,'Links']].map(([Icon,n,label]) =>
-        <div key={label}><Icon size={18}/><strong key={n} className="trace-count-enter">{n}</strong><span>{label}</span></div>)}
-    </div>
-    {inventory && <details className="trace-inventory-disclosure" open={inventory.sourceReviewSignals.length > 0}>
+    {inventory && <details className="trace-inventory-disclosure">
       <summary><strong>Page signals</strong><span>{inventory.assets.length} resources · {inventory.formSignals.total} forms{inventory.sourceReviewSignals.length ? ` · ${inventory.sourceReviewSignals.length} review lead${inventory.sourceReviewSignals.length === 1 ? '' : 's'}` : ''}</span></summary>
       <div className="trace-inventory">
       <div className="trace-inventory-head"><div><p className="trace-section-kicker">COLLECTION OVERVIEW</p><h3><FileCode2 size={18}/> Page inventory</h3><p>Files loaded by the verified page during this visit.</p></div><div className="trace-total"><strong>{inventory.assets.length}</strong><span>resources</span></div></div>
@@ -137,13 +136,15 @@ export function CloudTrace({ events, running, analyzing = false, reported = fals
       {inventory.sourceReviewSignals.length > 0 && <div className="trace-lead-card"><div className="trace-lead-icon"><CircleAlert size={18}/></div><div><span className="trace-section-kicker">REVIEW LEAD · NEEDS HUMAN REVIEW</span><strong>{inventory.sourceReviewSignals.map(signal => sourceLabels[signal] || 'Source pattern to review').join(' · ')}</strong><p>A pattern match can have a harmless explanation. It is a lead for review, not proof of a security issue.</p></div></div>}
       </div>
     </details>}
-    {frame && <div className="trace-detail">
-      <div className="trace-detail-head"><div><p className="trace-section-kicker">CAPTURED SECTION</p><h3>What the browser saw</h3></div><span>{frame.viewport.width} × {frame.viewport.height} · View {frame.step}</span></div>
-      {frame.headings.length > 0 && <ul className="trace-heading-list">{frame.headings.slice(0, 6).map((h,i) => <li key={i}><span>H{String(h.level).replace(/^H/i, '')}</span>{h.text}</li>)}</ul>}
+    {frame && <details className="trace-inventory-disclosure">
+      <summary><strong>What the browser saw</strong><span>View {frame.step}</span></summary>
+      <div className="trace-detail">
+            {frame.headings.length > 0 && <ul className="trace-heading-list">{frame.headings.slice(0, 6).map((h,i) => <li key={i}><span>H{String(h.level).replace(/^H/i, '')}</span>{h.text}</li>)}</ul>}
       {frame.text && <details className="trace-disclosure"><summary>View a short text excerpt</summary><p className="trace-excerpt">{frame.text.slice(0, 420)}{frame.text.length > 420 ? '…' : ''}</p></details>}
       {frame.links.length > 0 && <details className="trace-disclosure"><summary>View links in this section ({frame.links.length})</summary><ul className="trace-assets">{frame.links.slice(0, 12).map((l,i) => <li key={i}><span>{l.text || 'Unlabelled link'}</span><code>{l.href}</code></li>)}</ul></details>}
-      <p className="trace-detail-meta">Scroll position {frame.y}px · {frame.images} visible images · {frame.missingAlt} images without alt text</p>
-    </div>}
-    <p className="trace-note">Read-only review · Up to five page views · Screenshots stay in this session</p>
+      <p className="trace-detail-meta">{frame.viewport.width} × {frame.viewport.height} · scroll {frame.y}px · {frame.images} visible images · {frame.missingAlt} images without alt text</p>
+      </div>
+    </details>}
+    <p className="trace-note">Screenshots stay in this session</p>
   </section>
 }

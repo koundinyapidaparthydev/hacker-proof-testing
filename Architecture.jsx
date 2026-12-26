@@ -107,7 +107,7 @@ function Diagram({ text, label }) {
     <div className="arch-canvas" tabIndex="0" role="group" aria-label={label + ' diagram. Scroll sideways on small screens.'}><div ref={host}/></div>
     {state === 'waiting' && <p className="arch-wait" role="status">Drawing the diagram…</p>}
     {state === 'failed' && <p role="status">The diagram could not be drawn here. Its text description is below.</p>}
-    <details open={state === 'failed' || undefined}><summary>Diagram as text</summary><pre>{text}</pre></details>
+    <details open={state === 'failed' || undefined}><summary>As text</summary><pre>{text}</pre></details>
   </figure>
 }
 
@@ -120,6 +120,18 @@ function Block({ block, title }) {
     <tbody>{block.rows.slice(1).map((row, index) => <tr key={index}>{row.map((cell, i) => <td key={i}><Inline text={cell}/></td>)}</tr>)}</tbody>
   </table></div>
   return <p><Inline text={block.text}/></p>
+}
+
+// Diagrams and tables carry the page. Prose stays one click away.
+const visual = block => block.type === 'diagram' || block.type === 'table'
+function Blocks({ blocks, title }) {
+  const prose = blocks.filter(block => !visual(block))
+  return <>
+    {blocks.filter(visual).map((block, i) => <Block key={i} block={block} title={title}/>)}
+    {prose.length > 0 && <details className="arch-more"><summary aria-label={'Details: ' + title}>Details</summary>
+      {prose.map((block, i) => <Block key={i} block={block} title={title}/>)}
+    </details>}
+  </>
 }
 
 const sections = parse(source)
@@ -138,7 +150,7 @@ export function Architecture() {
       <section className="arch-hero">
         <b>System design</b>
         <h1><span>How HackerProof</span> <span>is built.</span></h1>
-        <p>What runs where, what leaves your browser and how a review moves from a page to a report.</p>
+        <p>AI sees a summary only after you approve.</p>
         <button type="button" aria-pressed={!flowing} onClick={() => setFlowing(!flowing)}>{flowing ? <><Pause size={15}/> Pause diagram motion</> : <><Play size={15}/> Animate diagrams</>}</button>
       </section>
       <div className="arch-layout">
@@ -147,7 +159,7 @@ export function Architecture() {
         <div className="arch-body">{sections.map((section, index) =>
           <Reveal as="section" key={section.title} id={anchor(index)} tabIndex="-1" aria-labelledby={anchor(index) + '-title'}>
             <h2 id={anchor(index) + '-title'}>{section.title}</h2>
-            {section.blocks.map((block, i) => <Block key={i} block={block} title={section.title}/>)}
+            <Blocks blocks={section.blocks} title={section.title}/>
           </Reveal>)}</div>
       </div>
     </main>

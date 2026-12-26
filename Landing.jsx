@@ -43,25 +43,23 @@ export function Demo() {
       <a href="#/">Exit demo</a>
     </nav></header>
     <main>
-      <p className="demo-notice"><b>Interactive sample</b> · Fictional data. Your changes stay on this page.</p>
+      <p className="demo-notice"><b>Fictional sample</b> · Changes stay on this page.</p>
       <div className="intro between">
         <div>
-          <div className="demo-kicker">HackerProof / Assessment workspace</div>
           <div className="title"><h1>{review.company}</h1><span className="sample">Sample</span></div>
           <div className="subtitle">{review.url}<span/>{assets.website.name} assessment</div>
         </div>
         <div className="actions">
+          <button className="review-jump" onClick={() => { const controls = document.getElementById('demo-controls'); controls?.scrollIntoView({ behavior: 'smooth' }); controls?.focus({ preventScroll: true }) }}>Review controls ↓</button>
           <button onClick={() => turnPage(() => { setReport(true); window.scrollTo(0, 0) })}>View sample report</button>
         </div>
       </div>
-      <section className="demo-guide" aria-label="Explore the sample assessment">
-        <div><strong>Try a review</strong><p>Choose a security control, record a decision, and see the report update.</p></div>
-        <button onClick={() => { const controls = document.getElementById('demo-controls'); controls?.scrollIntoView({ behavior: 'smooth' }); controls?.focus({ preventScroll: true }) }}>Review controls ↓</button>
-      </section>
       <HowItWorks/>
       <Summary summary={summary}/>
-      <Certificates review={review} user={null} refresh={() => {}}/>
-      <EvidencePlan review={review} signedIn={false} demo edit={item => setModal(item)}/>
+      <details className="demo-more"><summary>Evidence plan and certificate</summary>
+        <Certificates review={review} user={null} refresh={() => {}}/>
+        <EvidencePlan review={review} signedIn={false} demo edit={item => setModal(item)}/>
+      </details>
       <section id="demo-controls" tabIndex="-1" aria-label="Security controls"><Controls key={review.records.mfa?.status} summary={summary} edit={item => setModal(item)}/></section>
     </main>
     <div className="demo-toast-area" role="status">{note && <p className="demo-toast" key={note.key} onAnimationEnd={() => setNote(null)}><b>Recorded</b> {note.title}. The report is updated.</p>}</div>

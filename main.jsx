@@ -257,10 +257,8 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
         user={user} temporary={storageError} reminders={pending} setModal={setModal} open={id => save({ current: id, items })}/>}
       {!current && ready && page === 'overview' && !guidance.onboarded && <section className="panel-card guidance-intro">
         <h2>Make this workspace yours</h2>
-        <p>Choose how much explanation you want while reviewing evidence.</p>
         <div className="guidance-options">{[['guided','Guide me'], ['standard','Some guidance'], ['expert','Keep it concise']].map(([level, label]) =>
           <button key={level} onClick={() => updateGuidance(chooseLevel(guidance,level))}>{label}</button>)}</div>
-        <small>You can change this in Settings at any time.</small>
       </section>}
       {!current && ready && !['overview', 'assets', 'assessments'].includes(page) &&
         <WorkspacePanel key={page} page={page} items={items.map(item => item.records ? { ...item, progress: summarize(item) } : item)}
