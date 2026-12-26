@@ -1,5 +1,7 @@
+import { buildWebsite } from './build-website.js'
+import { buildDiagrams } from './build-diagrams.js'
 import { createHash } from 'node:crypto'
-import { copyFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 
 const firebase = process.argv.includes('--firebase')
 const output = firebase ? 'dist-firebase' : 'dist'
@@ -17,18 +19,27 @@ const portable = readFileSync(`${output}/index.html`, 'utf8')
   .replace('<head>', `<head>\n    ${policy}`)
   .replace('</body>', () => `<pre hidden id="third-party-notices">${notices}${firebaseNotice}</pre></body>`)
 writeFileSync(`${output}/hackerproof.html`, portable)
-writeFileSync(`${output}/index.html`, portable.replace("connect-src 'none'", "connect-src 'self'").replace('</head>', `
+// Only the installed or hosted page may load its own video and diagram renderer.
+const hosted = portable.replace("script-src 'unsafe-inline';", "script-src 'unsafe-inline' 'self';").replace('media-src data:', "media-src 'self' data:")
+writeFileSync(`${output}/index.html`, hosted.replace("connect-src 'none'", firebase ? "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://*.workers.dev" : "connect-src 'self'").replace('</head>', `
     <link rel="manifest" href="./manifest.webmanifest">
-    <link rel="icon" href="./icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <link rel="alternate icon" type="image/png" href="./icon-192.png">
     <link rel="apple-touch-icon" href="./apple-touch-icon.png">
   </head>`))
-const assets = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']
+const assets = ['favicon.svg', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'maskable-512.png']
 for (const asset of assets) copyFileSync(asset, `${output}/${asset}`)
-const files = ['index.html', 'hackerproof.html', ...assets]
+await buildWebsite(output, notices+firebaseNotice, firebase)
+const files = ['website.html', 'index.html', 'hackerproof.html', ...assets]
+// Loaded only on demand, so these are published beside the shell but never precached.
+const media = ['how-it-works.mp4', 'how-it-works.webm', 'how-it-works.jpg']
+for (const file of media) if (existsSync(file)) copyFileSync(file, `${output}/${file}`)
+await buildDiagrams(output)
+const onDemand = [...media, 'diagrams.js']
 const worker = readFileSync('sw.js', 'utf8')
 const digest = createHash('sha256').update(worker)
 for (const file of files) digest.update(file).update(readFileSync(`${output}/${file}`))
 writeFileSync(`${output}/sw.js`, `const version = '${digest.digest('hex')}'\nconst files = ${JSON.stringify(files)}\n${worker}`)
-if (firebase && readdirSync(output).some(name => !files.includes(name) && name !== 'sw.js')) {
+if (firebase && readdirSync(output).some(name => !files.includes(name) && !onDemand.includes(name) && name !== 'sw.js')) {
   throw Error('Unexpected content in the Firebase Hosting directory. Do not publish.')
 }

@@ -1,6 +1,6 @@
 # HackerProof · Assurance workspace
 
-Review existing documentation for a website, mobile app, hardware group or firewall. This installable web app (PWA) runs on desktop and mobile. It treats links and nicknames as assessment labels. It never requests a pasted link, checks whether an app exists, inspects equipment, reads system settings or verifies a control independently.
+Review existing documentation for a website, mobile app, hardware group or firewall. This installable web app (PWA) runs on desktop and mobile. The documentation workspace treats links and nicknames as assessment labels. It never requests a pasted link, checks whether an app exists, inspects equipment, reads system settings or verifies a control independently.
 
 ## Run the full workspace
 
@@ -18,15 +18,19 @@ The separate practice route is **http://localhost:4180/#/demo** (append `#/demo`
 
 Keep the process running. The server listens on loopback only. `PORT` changes the port. `HP_DATA_DIR` selects the private directory for `workspace.sqlite` and any evidence inbox (default `.hackerproof`); keep it outside `dist/` and any other publicly served folder. The archive includes a prebuilt `dist/` but no accounts, database, dependencies or settings.
 
-### Firebase Spark preview (guest only)
+### Firebase Spark deployment
 
 The Firebase project is `hacker-proof-7ba1a`, not the separate `hackerproof` Google Cloud project. Keep Spark with no billing account linked. Use **Firebase Hosting**, not App Hosting. Do not upgrade to Blaze. The CLI configuration targets only `dist-firebase/`, which is separate from the Node server's `dist/`. Never put data, credentials or inbox files under either build folder.
 
-After `npm ci`, run `npm run build:firebase` then `npm run preview:firebase`. Open `http://127.0.0.1:4183/`. These commands do not publish anything. This build initializes the registered Firebase web app with its public identifiers, without Analytics, API keys or data collection. It opens the browser-only dashboard and includes evidence import, video guides, private reports and offline installation. Guest data stays in the browser.
+Run `npm run build:firebase` and `npm run preview:firebase` to preview guest behavior. Only the two standard HTTPS hosting domains for this project use Firebase Authentication and the private Firestore database in us-central1. The app obtains its public settings from Hosting at runtime and checks the project and web app IDs. Analytics stays off. Portable files and development previews remain disconnected from customer accounts.
 
-Firebase Hosting does not run Express or SQLite. The preview makes no account API requests. Account sign-in, cloud data, reviewer decisions, billing, issuance and live verification are not connected on this target. Web app registration does not authorize deployment. No paid APIs, functions or backend rewrites are configured.
+On the [hosted app](https://hacker-proof-7ba1a.web.app/), create an account, verify the email link and sign in. Use **Forgot password?** to request a reset. Opening a guest review never uploads it. **Copy local review** transfers current decisions after explicit confirmation. A signed-in user can save a copy of a website assessment or sample to the account. This transfers selected URLs and summary checks. Raw HTML, files, suggested links and browser schedules stay on the device. **Website reports** opens the same account on a second device. Use **Refresh reports** to pick up changes. A stale save fails until refreshed.
 
-### Try the customer and reviewer workflow
+Firestore rules allow only the authenticated, verified owner to read and update their private collections. The saved report is a self-assessment. Its contents never grant a role, certificate or payment status. Deploy these rules separately with `firebase deploy --only firestore:rules --project hacker-proof-7ba1a`. The hosted build has no Express backend. Background browser workers, the administrator queue, issuing certificates and live Stripe processing require an independently deployed trusted service.
+
+The [interactive release comparison](https://hacker-proof-7ba1a.web.app/website.html#demo) uses fictional releases without saving the reports. It shows how a score can stay at 79 while two checks break and two improve. The chart allows keyboard selection of recent reports. Use **Alerts on** to mute in-page regression alerts on this device. No email or push alert is sent.
+
+### Try the Node customer and reviewer workflow
 
 1. Select **Sign in → Create account**. Use a fictional email and a unique password of 12–128 characters. Server assessments and the guest workspace are separate. Signing in does not upload local data.
 2. The account portfolio lists each asset with progress, grade and review status. Create an assessment and record decisions. The evidence plan names missing or outdated controls. Select **Request certificate review → Share and request** to share this assessment and its notes with administrators. Use only information approved for sharing. If issued, the company and website or app listing appear on a public record.
@@ -49,7 +53,7 @@ The [companion](companion.md) writes a private JSON attestation for later import
 
 - [Grading and certificates](certificates.md): **U** means incomplete or stale evidence. **D** means a high-priority gap. Neither is eligible. **A** (all supported), **B** (one lower-priority gap) and **C** (multiple lower-priority gaps) are eligible for 6 months, 3 months and 30 days respectively. Terms schedule reassessment, not a prediction of future safety. The server checks expiration every minute and at lookup. The dashboard shows reminders during the final week and after expiration or revocation. No email reminders are sent.
 - [Collection & analysis](insights.md): opt in to scheduled imports from a private, operator-managed JSON inbox, checked every minute. Only empty decisions are populated. This is not device monitoring. Documentation suggestions use rules by default; a separately installed, offline Ollama model can optionally rank those suggestions. Neither changes the grade.
-- [Billing](billing.md): simulate one-time or monthly support and cancellation locally. Optional Stripe **test** keys enable hosted test checkout and signed webhook updates. No live charges or paid certificates.
+- [Billing](billing.md): simulate one-time or monthly support and cancellation locally. Stripe test credentials enable hosted test checkout and signed webhook updates. Live mode is separately gated. No live charges or paid certificates.
 
 ## Run the prebuilt guest app
 
@@ -102,7 +106,7 @@ The four files in `examples/` are fictional. Use only in a practice assessment o
 
 - Use a UTF-8 `.json` file up to 4 KiB. Only the four fields shown are accepted, once each, without escapes. `version` is the number 1. `assetType` must exactly match `website`, `mobile`, `hardware` or `firewall`. `asOf` must be a real, nonfuture `YYYY-MM-DD` date. Include at least one matching control ID and only literal `true` (Supported) or `false` (Needs action). No names, identifiers, file attachments, configuration, logs or free text.
 - Choose the file, check the scope and preview, then confirm and apply. Nothing is applied on selection. The file cannot identify the individual asset; the reviewer is responsible for matching it. Existing decisions and nonempty notes are skipped. Omitted controls stay unchanged.
-- Manual import records the self-reported value, source type, evidence date and import time, not the filename or file. Editing a decision manually replaces that attribution. The source is not authenticated. Activity history does not retain past versions of the original notes.
+- Manual import records the self-reported value, source type, evidence date and import time, not the filename or file. Editing a decision manually replaces that attribution. The source is not authenticated. The separate owner report history retains up to ten prior versions of the decisions and their notes.
 
 ## Build from source
 
@@ -159,8 +163,38 @@ This product is a documentation review of submitted records. It is not technical
 
 Minimum inputs for a usable decision: a company name, one asset label, and for each control either a yes/no attestation dated in UTC or a short redacted reference. Optional later: a review request, reviewer case ID and billing simulation. Original records stay with the owner.
 
-Retention: guest reviews remain in browser storage until deleted or cleared. Account assessments remain until deleted. Sessions expire after eight hours or end earlier on logout or suspension. There is no automatic purge of activity, certificate summaries or private reviewer checks (authorization method, source method and case ID). These remain in the operator's database after assessment deletion. The demo never writes guest or account storage.
+Retention: guest reviews remain in browser storage until deleted or cleared. Account assessments remain until deleted. Node sessions expire after eight hours or end earlier on logout or suspension. There is no automatic purge of activity, certificate summaries or private reviewer checks (authorization method, source method and case ID). These remain in the operator's database after assessment deletion. The demo never writes guest or account storage.
 
-Guest reviews are stored unencrypted in browser storage; anyone using that profile can read them, and clearing browser data can erase them. Account records are stored in a local SQLite database, not encrypted by the application. Passwords are salted and hashed. The prototype does not verify email addresses, recover passwords, provide cloud backups or establish asset ownership. Dashboard lists send progress, grade and certificate status for every asset, and notes only for the open assessment.
+Guest reviews are stored unencrypted in browser storage; anyone using that profile can read them, and clearing browser data can erase them. The private Node service stores account records in SQLite and salts and hashes passwords. Its HTTPS configuration requires a mail relay. Hosted Spark accounts use Firebase Authentication and owner-only Firestore documents. The Firebase client reads the signed-in owner’s reports and their saved versions. Sign out on a shared device. Account verification does not establish asset ownership.
 
 Administrators can view accounts, recent activity and requested reviews. Suspensions end customer sessions, withdraw requests and invalidate certificates. Deleting an assessment does not erase exported reports, activity records, operator-managed inbox files or issued certificate summaries. Anyone with the verification link can still see a revoked or expired record. The full private report includes notes; share only the verification link when that is all the recipient needs.
+
+### Website quality trial
+
+Open `/website.html` or choose **Check a website** on the hosted homepage. The sample store is fictional and makes no requests. This tool has its own document and content policy. The documentation workspace and portable review file keep their existing connection restrictions.
+
+With permission, enter a final public HTTPS URL without credentials, query parameters or fragments. The browser reads one HTML document and lists up to 12 unique same-origin navigation choices from the first 500 links. Checkout and cart come first. The visitor can select up to two additional pages. Direct reads omit cookies, reject redirects and have a 2 MB limit and 10 second timeout. Sites must allow browser cross-origin reads. For blocked or script-rendered pages, select a saved public HTML file. The files are processed locally. Use a copy without customer or session data.
+
+Every applicable markup check earns one point. The overall score is 100 times the total passed divided by total applicable, rounded to the nearest integer. Unreadable pages receive no grade. A page's HTML retrieval time and the number of resource references do not describe the complete page load. Optional Lighthouse JSON for the exact page contributes network totals and largest contentful paint separately. The report does not measure security, verify transactions or certify compliance.
+
+### Repeat checks and report history
+
+- On the results page, **Save assessment** keeps up to 30 reports per starting URL in this browser. The checker stores selected URLs, check outcomes, page counts, sizes and imported measurement totals. It discards page contents, discovered links, file names and raw Lighthouse data. Anyone using that browser profile can open these reports. **Delete history** removes that site and cancels repeat checks.
+- **Run again** rereads only the approved pages with the same restrictions as the first check. Under **Repeat checks**, choose hourly, daily or weekly only with permission. Leave the checker open. Browsers can throttle background tabs. Reopening performs one overdue check per site and sets the next due time from completion. Off cancels scheduling. Saving a fresh manual assessment disables the previous schedule. Files require fresh uploads. The sample has its own history and simulated releases.
+- The comparison matches URL and check name. A pass turning into a failure is a regression. A failure turning into a pass is a fix. Coverage, source and footprint changes appear separately. After a failed read the next successful run compares with the most recent readable result for a page that stayed in scope. Changes in coverage suppress the overall score difference. Imported Lighthouse values are compared only when available.
+- In the workspace choose **View report → Report history**. Each changed evidence save or import retains up to ten previous versions per assessment, starting with the first recorded decision. Dates on historical reports use the saved evidence time. Current grades reflect today's evidence freshness. Guest versions stay in the local profile. Account versions are in SQLite and available to the owner only. A copy to an account transfers only current records. Deleting an assessment removes its versions. Printed files remain separate.
+
+### Check exported pages after each release
+
+With this repository's existing Playwright Chromium and a current Node build (`npm run build`), place a pages.json file beside one to three authorized public HTML exports in a private folder outside any web root. Use a different folder per starting URL. Use simple HTML filenames, each up to 2 MB.
+
+```json
+[
+  {"url":"https://shop.example/","file":"home.html"},
+  {"url":"/checkout","file":"checkout.html"}
+]
+```
+
+Run `npm run check:release -- /private/store/pages.json` after each build, or append `--watch` to check for updated files every five seconds until stopped. The watcher reads its configuration once. Restart after editing the page list. Publish the exports together before checking. The isolated browser runs offline. No account or hosted scheduler is required.
+
+The private folder's `.hackerproof/reports/` holds a dated PDF for each completed run and history.json for the last 30 reports. Keep this directory across builds and use one writer. PDFs remain until removed. A single run exits with 2 for newly regressed checks, 1 for a failed run and 0 for a first baseline or no new regressions. An unchanged existing failure does not count as a new regression. Review the PDF for all open issues.

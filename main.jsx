@@ -1,3 +1,8 @@
+import { guidanceSignal, suggestion, chooseLevel } from './guidance'
+import { hostedAccounts } from './cloud-target'
+import { ReviewReports } from './ReviewReports'
+import { saveLocalVersion } from './review-history'
+import { routeChanges } from './page-turn'
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -6,6 +11,8 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/inter/wght.css'
 import './style.css'
+import './workspace-ui.css'
+import { WorkspaceNavigation, WorkspacePanel } from './WorkspaceNavigation'
 import { assetType, sample, summarize, updateRecord } from './review'
 import { assets } from './assets'
 import { EvidenceForm } from './EvidenceForm'
@@ -15,35 +22,47 @@ import { Billing } from './Billing.jsx'
 import { Insights } from './Insights.jsx'
 import { Certificates, Verification } from './Certificates.jsx'
 import { EvidencePlan } from './EvidencePlan.jsx'
-import { Brand, Dialog, ReviewForm, Summary, Controls, Report, assetIcons } from './ui.jsx'
+import { Brand, Dialog, ReviewForm, Summary, Controls, assetIcons } from './ui.jsx'
+import { Public } from './Public'
+import { PublicLanding as LiveReview } from './LiveReview'
 import { Demo, SignInPage } from './Landing.jsx'
-import { Dashboard, GuidePlayer } from './Dashboard.jsx'
+import { Architecture } from './Architecture.jsx'
+import { Dashboard, GuidePlayer, toCard } from './Dashboard.jsx'
 
 const key = 'hackerproof:workspace:v1'
 const empty = { current: null, items: [] }
 const firebaseHosting = import.meta.env.MODE === 'firebase'
 const portable = location.protocol === 'file:' || !document.querySelector('link[rel="manifest"]')
-if (firebaseHosting && !portable) {
-  import('./firebase-web.js')
-}
+const guestHosting = firebaseHosting && !hostedAccounts
 
 function route() {
-  const hash = location.hash.replace(/^#/, '') || '/'
+  if (new URLSearchParams(location.search).has('live-review') || location.hash === '#/live-review') return { page: 'live-review' }
+  const [path, query = ''] = (location.hash.replace(/^#/, '') || '/').split('?')
+  const hash = path
+  const view = new URLSearchParams(query).get('view')
+  const validView = ['overview', 'assets', 'assessments', 'actions', 'certificates', 'reports', 'learning', 'settings'].includes(view) ? view : 'overview'
   if (hash === '/demo') return { page: 'demo' }
-  if (hash === '/sign-in') return { page: 'sign-in' }
+  if (hash === '/architecture') return { page: 'architecture' }
+  if (['/about','/privacy','/terms','/methodology'].includes(hash)) return {page:hash.slice(1)}
+  if (['/sign-in','/sign-up','/forgot','/verify','/reset'].includes(hash)) return {page:'sign-in', mode:hash.slice(1), token:new URLSearchParams(query).get('token')}
   const match = hash.match(/^\/(workspace|local)(?:\/([^/]+)(\/report)?)?$/)
-  if (match) return { page: 'workspace', local: match[1] === 'local', id: match[2] || null, report: Boolean(match[3]) }
+  if (match) return { page: 'workspace', local: match[1] === 'local', view: validView, id: match[2] || null, report: Boolean(match[3]) }
   return { page: 'home' }
 }
 
+function subscribeRoute(listener) {
+  const change = routeChanges(listener)
+  const events = ['hashchange', 'popstate', 'pageshow']
+  events.forEach(event => window.addEventListener(event, change))
+  return () => {
+    events.forEach(event => window.removeEventListener(event, change))
+  }
+}
+const routeSnapshot = () => location.hash
 function useRoute() {
-  const [current, setCurrent] = useState(route)
-  useEffect(() => {
-    const change = () => { setCurrent(route()); window.scrollTo(0, 0) }
-    window.addEventListener('hashchange', change)
-    return () => window.removeEventListener('hashchange', change)
-  }, [])
-  return current
+  const hash = React.useSyncExternalStore(subscribeRoute, routeSnapshot)
+  useEffect(() => { window.scrollTo(0, 0) }, [hash])
+  return route()
 }
 
 function load() {
@@ -58,8 +77,30 @@ function load() {
   return empty
 }
 
-function App({ user, setUser, localAccount, connected, online, selected, report, onSelect }) {
+function App({ user, setUser, localAccount, connected, online, selected, report, view, onSelect }) {
   const install = useInstall()
+  const page = view || 'overview'
+  const [guidance, setGuidance] = useState(() => {
+    try { return { level: 'guided', adapt: true, onboarded: false, ...JSON.parse(localStorage.getItem('hp:guidance') || '{}') } }
+    catch { return { level: 'guided', adapt: true, onboarded: false } }
+  })
+  function updateGuidance(value) {
+    setGuidance(value)
+    try { localStorage.setItem('hp:guidance', JSON.stringify(value)) } catch { /* Session only */ }
+  }
+  const offer=suggestion(guidance)
+  function signal(kind){if(guidance.adapt)updateGuidance(guidanceSignal(guidance,kind))}
+  function help(){signal('help');setModal('help')}
+  function navigate(id) {
+    if (current) save({ current: null, items })
+    const base = location.hash.startsWith('#/local') ? '#/local' : '#/workspace'
+    const hash = id === 'overview' ? base : `${base}?view=${id}`
+    if (location.hash !== hash) {
+      history.pushState(null, '', hash)
+      window.dispatchEvent(new PopStateEvent('popstate'))
+    }
+    window.scrollTo(0, 0)
+  }
   const [workspace, setWorkspace] = useState(() => {
     if (user) return { current: selected, items: [] }
     const saved = load()
@@ -71,7 +112,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
   const [ready, setReady] = useState(!user)
   const [reminders, setReminders] = useState([])
   const [filter, setFilter] = useState('all')
-  const [modal, setModal] = useState(() => user && ['return', 'cancel'].includes(new URLSearchParams(location.search).get('billing')) ? 'billing' : null)
+  const [modal, setModal] = useState(() => user && !user.cloud && ['return', 'cancel'].includes(new URLSearchParams(location.search).get('billing')) ? 'billing' : null)
   const [query, setQuery] = useState('')
   const [saved, setSaved] = useState('')
   const { current, items } = workspace
@@ -130,7 +171,7 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     if (user && next.current !== current) {
       next = { ...next, items: next.items.map(item => {
         if (item.id === next.current || !item.records) return item
-        const { records, ...label } = item
+        const { records, ...label } = toCard(item)
         return label
       }) }
       if (next.current && !next.items.some(item => item.id === next.current && item.records)) setReady(false)
@@ -160,9 +201,13 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     save({ current, items: items.map(item => item.id === current ? { ...item, ...updated } : item) }, 'Saved')
   }
   function replaceReview(updated) {
-    perform(async () => accept(user ? await api(`/api/reviews/${current}/save`, {
-      version: updated.version, records: updated.records,
-    }) : updated))
+    perform(async () => {
+      const result = user ? await api(`/api/reviews/${current}/save`, {
+        version: updated.version, records: updated.records,
+      }) : saveLocalVersion(review,updated)
+      accept(result)
+      signal('save')
+    })
   }
   function create(item) {
     perform(async () => {
@@ -177,40 +222,51 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       version: review.version, requested: !review.requested,
     })))
   }
-  if (report && review) return <Report review={review} summary={summary} close={() => onSelect(current)}/>
+  if (report && review) return <ReviewReports key={review.id} review={review} api={api} account={!!user} readonly={readonly} close={() => onSelect(current)}/>
   const portfolio = () => save({ current: null, items })
-  const tools = <>
-    <button className="plain current" onClick={portfolio}><LayoutDashboard/>Portfolio</button>
-    <button className="plain" onClick={() => setModal('help')}><BookOpen/>Methodology</button>
-    <button className="plain install" onClick={() => setModal('install')}><Download/>{install.installed ? 'Installed' : 'Install app'}</button>
-    {user && <a href="#/local">Open local workspace</a>}
-    {review && <button className="primary" onClick={() => setModal({ create: 'website' })}><Plus/>New assessment</button>}
-  </>
-  return <>
-    <header className="workspace-header"><nav aria-label="Workspace">
-      <Brand href="#/"/>
-      <div className="desktop-tools">{tools}</div>
-      {localAccount ? <a href="#/workspace">Account workspace</a> :
-        connected && <button className="account-button" onClick={() => user ? setModal('account') : location.hash = '#/sign-in'}><CircleUserRound/>{user ? 'Account' : 'Sign in'}</button>}
-      <button className="menu-trigger" aria-label="Menu" aria-haspopup="dialog" onClick={() => setModal('menu')}><Menu/></button>
-    </nav></header>
+  return <WorkspaceNavigation page={current ? 'assessment' : page} go={navigate}
+    help={help} install={() => setModal('install')}
+    account={localAccount ? <a href="#/workspace">Account workspace</a> :
+      connected && <button onClick={() => user ? setModal('account') : location.hash = '#/sign-in'}><CircleUserRound/>{user ? 'Account' : 'Sign in'}</button>}>
     <main>
       {user && <section className="workspace-bar">
         <strong>{user.email}</strong>
+        {!current && <button onClick={()=>setModal({copies:load().items})}>Copy local review</button>}
         {pending.length > 0 && <button onClick={() => setModal('reminders')}><Bell/>Reassess · {pending.length}</button>}
         <button className="plain" onClick={refresh}><RefreshCw/>Refresh</button>
         {user.role === 'admin' && <button onClick={() => setModal('admin')}>Admin · {queue.length}</button>}
-        <button onClick={() => setModal('billing')}>Billing</button>
+        {!user.cloud && <button onClick={() => setModal('billing')}>Billing</button>}
+        <a href="./website.html">Website reports</a>
       </section>}
       {!user && (!online || (!firebaseHosting && !connected && !portable)) && <p role="status">{!online
         ? 'You are offline. Guest reviews stay in this browser.'
         : 'The account server is unavailable. Guest reviews stay in this browser. Sign-in and live verification need the Node workspace.'}</p>}
       {error && !modal && <p role="alert">{error}</p>}
-      {saved && <p className="save-status" role="status">{saved}</p>}
+      {offer && <section className="panel-card" aria-label="Guidance suggestion">
+        <h2>{offer.title}</h2>
+        <p>{offer.reason} You can change guidance anytime in Settings.</p>
+        <div className="guidance-options">
+          <button onClick={()=>updateGuidance(chooseLevel(guidance,offer.level))}>{offer.action}</button>
+          <button onClick={()=>updateGuidance({...guidance,dismissed:true})}>Keep current guidance</button>
+        </div>
+      </section>}
+      {saved && <p className="save-status" key={revision.current} role="status">{saved}</p>}
       {!ready && !error && <p>Loading assessments…</p>}
       {storageError && <p role="alert">Browser storage unavailable. Your latest changes are temporary. Print a report before leaving.</p>}
-      {!current && ready && <Dashboard items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
+      {!current && ready && ['overview', 'assets', 'assessments'].includes(page) && <Dashboard view={page} items={items} filter={filter} setFilter={setFilter} query={query} setQuery={setQuery}
         user={user} temporary={storageError} reminders={pending} setModal={setModal} open={id => save({ current: id, items })}/>}
+      {!current && ready && page === 'overview' && !guidance.onboarded && <section className="panel-card guidance-intro">
+        <h2>Make this workspace yours</h2>
+        <p>Choose how much explanation you want while reviewing evidence.</p>
+        <div className="guidance-options">{[['guided','Guide me'], ['standard','Some guidance'], ['expert','Keep it concise']].map(([level, label]) =>
+          <button key={level} onClick={() => updateGuidance(chooseLevel(guidance,level))}>{label}</button>)}</div>
+        <small>You can change this in Settings at any time.</small>
+      </section>}
+      {!current && ready && !['overview', 'assets', 'assessments'].includes(page) &&
+        <WorkspacePanel key={page} page={page} items={items.map(item => item.records ? { ...item, progress: summarize(item) } : item)}
+          open={(id,row) => { save({ current: id, items }); if(row)setModal({row}) }} report={id => { save({ current: id, items }); onSelect(id, true) }}
+          create={() => setModal({ create: 'website' })} help={help}
+          settings={guidance} setSettings={updateGuidance} setModal={setModal}/>}
       {current && !review && ready && listing && <p>Loading {listing.company}…</p>}
       {review && <><div className="intro between">
         <div>
@@ -228,8 +284,8 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       <EvidencePlan review={review} signedIn={Boolean(user)} edit={row => setModal({ row })}/>
       {user && <section className="review-operations">
         {readonly ? <strong>Administrator review · Read-only evidence</strong> : <>
-          <button onClick={() => setModal('insights')}>Collection &amp; analysis</button>
-          <button onClick={() => setModal('request')}>{review.requested ? 'Withdraw review request' : 'Request certificate review'}</button>
+          {!user.cloud && <button onClick={() => setModal('insights')}>Collection &amp; analysis</button>}
+          {(!user.cloud || !review.certificate) && <button onClick={() => setModal('request')}>{review.requested ? 'Withdraw review request' : 'Request certificate review'}</button>}
         </>}
       </section>}
       <Controls key={current} summary={summary} edit={row => setModal({ row })}/>
@@ -239,12 +295,28 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
       </div>
       </>}
     </main>
-    {modal === 'menu' && <Dialog title="Workspace" onClose={close}>
-      <div className="mobile-tools">{tools}</div>
+    {user && modal?.copies && <Dialog title="Copy a local review" onClose={close}>
+      {modal.copies.length === 0 ? <p>No local reviews on this device.</p> : <form onSubmit={event=>{
+        event.preventDefault()
+        const source = modal.copies.find(item => item.id === event.currentTarget.elements.source.value)
+        perform(async()=>{
+          const {item,copied} = await api('/api/copy-local', {id:source.id,company:source.company,type:assetType(source),
+            url:source.url,records:source.records,authorized:true})
+          save({current:item.id, items:[item,...items.filter(i=>i.id!==item.id)]},
+            copied?'Copied. Your local review is unchanged.':'Opened the existing copy. No changes were made.')
+        })
+      }}>
+        <p>Copy the current decisions and notes to {user.email}. The original stays on this device. Later edits stay separate.</p>
+        <label>Review<select name="source" required defaultValue=""><option value="">Select a review</option>
+          {modal.copies.map(i=><option key={i.id} value={i.id}>{i.company} · {i.url}</option>)}</select></label>
+        <label><input type="checkbox" required/> I have permission to copy this review and its notes.</label>
+        {error && <p role="alert">{error}</p>}
+        <button disabled={busy} className="primary">Confirm copy</button>
+      </form>}
     </Dialog>}
     {modal?.guide && <GuidePlayer guide={modal.guide} close={close}/>}
     {modal === 'account' && <Dialog title="Account" onClose={close}>
-      <Account user={user} api={api} onLogout={() => { setUser(null); location.hash = '#/' }}/>
+      <Account user={user} api={api} onLogout={() => { setUser(null); location.hash = '#/local' }}/>
     </Dialog>}
     {modal === 'admin' && <Dialog title="Administration" onClose={close}>
       <Admin api={api} refresh={refresh} items={queue} select={id => save({ current: id, items })}/>
@@ -274,22 +346,22 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
     </Dialog>}
     {modal === 'evidence' && <Dialog title="Import evidence" onClose={close}>
       {error && <p role="alert">{error}</p>}
-      {review.requested && <p>Changing evidence withdraws the request and invalidates any certificate.</p>}
+      {(review.requested || review.certificate) && <p>Changing evidence withdraws the request and invalidates any certificate.</p>}
       <EvidenceForm review={review} onSave={replaceReview} close={close} user={user}/>
     </Dialog>}
     {modal?.create && <Dialog title="New assessment" onClose={close}>
       {error && <p role="alert">{error}</p>}
-      <ReviewForm user={user} initialType={modal.create} close={close} onSave={create}/>
+      <ReviewForm guidance={guidance.level} user={user} initialType={modal.create} close={close} onSave={create}/>
     </Dialog>}
-    {modal?.row && <Dialog title={modal.row.title} onClose={close}>
+    {modal?.row && <Dialog title={modal.row.title} onClose={()=>{if(!readonly)signal('back');close()}}>
       {error && <p role="alert">{error}</p>}
-      <ReviewForm user={user} requested={review.requested} readonly={readonly} row={modal.row} close={close} onSave={({ status, note }) => {
+      <ReviewForm guidance={guidance.level} user={user} requested={review.requested || !!review.certificate} readonly={readonly} row={modal.row} close={close} onSave={({ status, note }) => {
         if (status === modal.row.status && note.trim() === modal.row.note) return close()
         replaceReview(updateRecord(review, modal.row.id, status, note))
       }}/>
     </Dialog>}
     {modal === 'remove' && <Dialog title="Delete assessment?" onClose={close}>
-      <p>This removes the review and notes for {review.company} ({review.url}) from {user ? 'this server and invalidates any certificate' : 'this browser'}. This cannot be undone.</p>
+      <p>This removes the review, notes and prior versions for {review.company} ({review.url}) from {user ? 'this server and invalidates any certificate' : 'this browser'}. This cannot be undone.</p>
       {error && <p role="alert">{error}</p>}
       <footer><button onClick={close}>Cancel</button><button className="danger" onClick={remove}>Delete assessment</button></footer>
     </Dialog>}
@@ -301,16 +373,17 @@ function App({ user, setUser, localAccount, connected, online, selected, report,
         <b>Unreviewed:</b> The status is unknown, not a pass or failure.</p>
       <p>Enter redacted notes or import dated JSON attestations. True means supported, false means needs action. Imports fill only empty controls. Sources and accuracy are not independently verified.</p>
       <p>Progress counts both supported controls and those needing action. It is not a security score. Priorities are suggested review priorities, not measured risk.</p>
-      <p>{user ? 'Account records are stored on this server. Administrators can read shared requests.' : 'Local notes are stored unencrypted in this browser. Anyone with the browser profile may see them.'} Use redacted references only. Reports include all saved notes.</p>
+      <p>{user ? 'Account records are stored on this server. Administrators can read shared requests.' : 'Local notes are stored unencrypted in this browser. Anyone with the browser profile may see them.'} Use redacted references only. Reports include saved notes. Up to 10 earlier versions remain available until deletion.</p>
     </Dialog>}
-  </>
+  </WorkspaceNavigation>
 }
 
 function Root() {
   const verify = new URLSearchParams(location.search).get('verify')
   const page = useRoute()
   const [user, setUser] = useState(null)
-  const [connected, connect] = useState(firebaseHosting ? false : null)
+  const [requireMail, setRequireMail] = useState(true)
+  const [connected, connect] = useState(guestHosting ? false : null)
   const [online, setOnline] = useState(navigator.onLine)
   useEffect(() => {
     const update = () => setOnline(navigator.onLine)
@@ -322,14 +395,22 @@ function Root() {
     }
   }, [])
   useEffect(() => {
-    if (firebaseHosting) return
+    if (guestHosting) return
     if (verify || portable) { connect(false); return }
     const endSession = () => setUser(null)
+    const sessionChanged = event => setUser(event.detail)
+    window.addEventListener('hp-cloud-session', sessionChanged)
     window.addEventListener('hp-session-ended', endSession)
-    request('/api/session').then(result => { setUser(result.user); connect(true) }).catch(() => connect(false))
-    return () => window.removeEventListener('hp-session-ended', endSession)
+    request('/api/session').then(result => { setUser(result.user); setRequireMail(Boolean(result.requireMail)); connect(true) }).catch(() => connect(false))
+    return () => {
+      window.removeEventListener('hp-session-ended', endSession)
+      window.removeEventListener('hp-cloud-session',sessionChanged)
+    }
   }, [verify])
-  if (firebaseHosting && (verify || page.page === 'sign-in')) return <>
+  if (page.page === 'live-review' && !verify) return <LiveReview/>
+  if (page.page === 'architecture' && !verify) return <Architecture/>
+  if (!verify && ['about','privacy','terms','methodology','home'].includes(page.page) && (page.page !== 'home' || !portable || location.hash === '#/' || import.meta.env.DEV) && !new URLSearchParams(location.search).has('billing')) return <Public page={page.page} user={user} connected={connected}/>
+  if (guestHosting && (verify || page.page === 'sign-in')) return <>
     <header className="site-header"><nav className="between"><Brand href="./"/></nav></header>
     <main className="sign-page">
       <section className="preview-card">
@@ -344,11 +425,11 @@ function Root() {
   if (verify) return <Verification id={verify} api={request}/>
   if (connected === null) return <main><p>Opening HackerProof…</p></main>
   if (page.page === 'demo') return <Demo/>
-  if (page.page === 'sign-in') return <SignInPage connected={connected} user={user} onLogin={setUser}/>
+  if (page.page === 'sign-in') return <SignInPage requireMail={requireMail} key={page.mode} mode={page.mode} token={page.token} connected={connected} user={user} onLogin={setUser}/>
   const account = page.local ? null : user
   const base = page.local ? '#/local' : '#/workspace'
   return <App key={account?.id || 'guest'} connected={connected} online={online} user={account} setUser={setUser}
-    localAccount={page.local && user} selected={page.id || null} report={Boolean(page.report)}
+    localAccount={page.local && user} selected={page.id || null} view={page.view} report={Boolean(page.report)}
     onSelect={(id, report) => { location.hash = id ? `${base}/${id}${report ? '/report' : ''}` : base }}/>
 }
 

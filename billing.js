@@ -30,8 +30,8 @@ function checkoutParams(product, customer, token, origin) {
   }
 }
 
-function hostedUrl(session, host) {
-  if (session.livemode !== false || new URL(session.url).origin !== `https://${host}`) {
+function hostedUrl(session, host, live) {
+  if (session.livemode !== live || new URL(session.url).origin !== `https://${host}`) {
     throw new Error('Unexpected Stripe session')
   }
   return session.url
@@ -39,16 +39,22 @@ function hostedUrl(session, host) {
 
 export function installBilling({ app, db, origin, auth }) {
   const { STRIPE_SECRET_KEY: key, STRIPE_WEBHOOK_SECRET: secret } = process.env
-  const sandbox = !key && !secret
+  const live = process.env.HP_STRIPE_MODE === 'live'
+  const sandbox = !key && !secret && !process.env.HP_STRIPE_MODE
+  const mode = live ? 'stripe-live' : 'stripe-test'
   const products = [
     { mode: 'payment', name: 'One-time supporter', cents: 1500 },
     { mode: 'subscription', name: 'Monthly supporter', cents: 500 },
   ]
   const base = new URL(origin).origin
-  const stripe = /^sk_test_[a-zA-Z0-9]+$/.test(key) && /^whsec_[a-zA-Z0-9]+$/.test(secret)
-    ? new Stripe(key, { timeout: 10000, maxNetworkRetries: 1 }) : null
+  const configured=live
+    ? base.startsWith('https://') && /^sk_live_[A-Za-z0-9]+$/.test(key)
+    : (!process.env.HP_STRIPE_MODE || process.env.HP_STRIPE_MODE==='test') && /^sk_test_[A-Za-z0-9]+$/.test(key)
 
   db.exec(`
+    CREATE TABLE IF NOT EXISTS billing_environment (
+      id INTEGER PRIMARY KEY CHECK(id=1), mode TEXT NOT NULL
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS billing_demo (
       user_id TEXT PRIMARY KEY, payment INTEGER DEFAULT 0, subscription TEXT DEFAULT 'none'
     );
@@ -64,13 +70,22 @@ export function installBilling({ app, db, origin, auth }) {
       WHERE status NOT IN ('expired','failed','canceled','incomplete_expired');
     CREATE TABLE IF NOT EXISTS billing_events (event_id TEXT PRIMARY KEY);
   `)
+  // Existing Stripe rows predate live mode and belong to a test account.
+  if (db.prepare('SELECT 1 FROM billing_customers LIMIT 1').get())
+    db.prepare("INSERT OR IGNORE INTO billing_environment VALUES (1,'stripe-test')").run()
+  let stripe=null
+  if (configured && /^whsec_[a-zA-Z0-9]+$/.test(secret)) {
+    db.prepare('INSERT OR IGNORE INTO billing_environment VALUES (1,?)').run(mode)
+    if (db.prepare('SELECT mode FROM billing_environment WHERE id=1').get().mode===mode)
+      stripe=new Stripe(key,{timeout:10000,maxNetworkRetries:1})
+  }
   const account = db.prepare('SELECT * FROM billing_customers WHERE user_id = ?')
   const latest = db.prepare('SELECT * FROM billing_orders WHERE user_id = ? AND mode = ? ORDER BY id DESC LIMIT 1')
   const demo = db.prepare('SELECT * FROM billing_demo WHERE user_id = ?')
 
   function available(req, res, next) {
     res.set('Cache-Control', 'no-store')
-    if (!sandbox && !stripe) return res.status(503).json({ error: 'Stripe test billing is not configured correctly.' })
+    if (!sandbox && !stripe) return res.status(503).json({ error: 'Stripe billing is not configured correctly.' })
     next()
   }
 
@@ -85,7 +100,7 @@ export function installBilling({ app, db, origin, auth }) {
     }
     const sub = latest.get(id, 'subscription')
     res.json({
-      mode: 'stripe-test', products, payment: latest.get(id, 'payment')?.status ?? 'none',
+      mode, products, payment: latest.get(id, 'payment')?.status ?? 'none',
       subscription: { status: sub?.status ?? 'none', cancelAt: sub?.cancel_at },
       portal: Boolean(account.get(id)?.customer),
     })
@@ -96,7 +111,7 @@ export function installBilling({ app, db, origin, auth }) {
     const row = account.get(id)
     if (row.customer) return row.customer
     const customer = await stripe.customers.create({ metadata: { account: row.token } }, { idempotencyKey: row.token })
-    if (customer.livemode !== false) throw new Error('Expected test customer')
+    if (customer.livemode !== live) throw new Error('Unexpected payment environment')
     db.prepare('UPDATE billing_customers SET customer = ? WHERE user_id = ? AND customer IS NULL').run(customer.id, id)
     return account.get(id).customer
   }
@@ -123,11 +138,11 @@ export function installBilling({ app, db, origin, auth }) {
         ? await stripe.checkout.sessions.retrieve(order.session)
         : await stripe.checkout.sessions.create(checkoutParams(product, customer, order.token, base), { idempotencyKey: order.token })
       if (session.status !== 'open') return res.status(409).json({ error: 'Checkout ended. Refresh billing after Stripe confirms.' })
-      const url = hostedUrl(session, 'checkout.stripe.com')
+      const url = hostedUrl(session, 'checkout.stripe.com', live)
       db.prepare('UPDATE billing_orders SET session = ? WHERE id = ? AND session IS NULL').run(session.id, order.id)
       res.json({ url })
     } catch {
-      res.status(502).json({ error: 'Could not open Stripe test checkout. Try again.' })
+      res.status(502).json({ error: 'Could not open Stripe checkout. Try again.' })
     }
   })
 
@@ -140,12 +155,12 @@ export function installBilling({ app, db, origin, auth }) {
     if (Object.keys(req.body ?? {}).length) return res.status(400).json({ error: 'Invalid portal request.' })
     if (sandbox) return res.json({ simulated: true })
     const customer = account.get(id)?.customer
-    if (!customer) return res.status(409).json({ error: 'Start a test checkout first.' })
+    if (!customer) return res.status(409).json({ error: 'Start a checkout first.' })
     try {
       const session = await stripe.billingPortal.sessions.create({ customer, return_url: `${base}/?billing=return` })
-      res.json({ url: hostedUrl(session, 'billing.stripe.com') })
+      res.json({ url: hostedUrl(session, 'billing.stripe.com', live) })
     } catch {
-      res.status(502).json({ error: 'Could not open the Stripe test portal. Try again.' })
+      res.status(502).json({ error: 'Could not open the Stripe customer portal. Try again.' })
     }
   })
 
@@ -159,7 +174,7 @@ export function installBilling({ app, db, origin, auth }) {
     const id = object.object === 'subscription' ? object.id : object.subscription
     if (!id || (order.subscription && order.subscription !== id)) return null
     const sub = event.type === 'customer.subscription.deleted' ? object : await stripe.subscriptions.retrieve(id)
-    if (sub.livemode !== false || sub.id !== id || sub.customer !== object.customer ||
+    if (sub.livemode !== live || sub.id !== id || sub.customer !== object.customer ||
         sub.metadata?.billing_order !== order.token) return null
     const status = event.type === 'customer.subscription.deleted' ? 'canceled' : sub.status
     const periodEnd = sub.items?.data[0]?.current_period_end ?? sub.current_period_end
@@ -180,6 +195,8 @@ export function installBilling({ app, db, origin, auth }) {
     if (checkout) {
       if (object.object !== 'checkout.session' || object.id !== order.session || object.mode !== order.mode) return
       if (event.type === 'checkout.session.expired' && order.status !== 'open') return
+      if (live && order.mode==='payment' && event.type!=='checkout.session.expired' &&
+          (object.currency!=='usd' || object.amount_total!==products[0].cents)) throw Error('Unexpected checkout amount')
     } else if (object.object !== 'subscription' || order.mode !== 'subscription') return
 
     const change = await changesFor(event, order, object)
@@ -209,7 +226,7 @@ export function installBilling({ app, db, origin, auth }) {
     } catch {
       return res.sendStatus(400)
     }
-    if (!event?.id || event.livemode !== false || event.data?.object?.livemode !== false) return res.sendStatus(400)
+    if (!event?.id || event.livemode !== live || event.data?.object?.livemode !== live) return res.sendStatus(400)
     try {
       await apply(event)
       res.json({ received: true })

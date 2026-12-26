@@ -69,7 +69,7 @@ export function Certificates({ api, review, user, refresh }) {
       <small>{rubric[letter]}</small>
       <Rubric/>
     </div>
-    {user && <ReviewActions key={`${user.id}:${review.id}:${review.version}`}
+    {user && (!user.cloud || review.certificate || review.returnReason || review.requested) && <ReviewActions key={`${user.id}:${review.id}:${review.version}`}
       api={api} review={review} user={user} refresh={refresh}/>}
   </section>
 }
@@ -125,6 +125,7 @@ function ReviewActions({ api, review, user, refresh }) {
   }
 
   return <>
+    {user.cloud && review.requested && <p role="status">Awaiting manual review. Editing the evidence withdraws this request.</p>}
     {cert && <div className="cert-line">
       <b>{statuses[cert.status]} certificate · {cert.grade}</b>
       {active && <small>Expires {date(cert.expires)}</small>}

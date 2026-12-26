@@ -18,20 +18,22 @@ function fixture(t) {
   const sessions = new Map()
   const subscriptions = new Map()
   const calls = []
+  let fixtureLive=false
   t.mock.method(Stripe.StripeResource.prototype, '_makeRequest', async (method, path, params, options) => {
     calls.push({ method, path, params, options })
-    if (path === '/v1/customers') return { id: `cus_${params.metadata.account}`, livemode: false }
+    const live = fixtureLive
+    if (path === '/v1/customers') return { id: `cus_${params.metadata.account}`, livemode: live }
     if (path === '/v1/checkout/sessions') {
       const id = `cs_test_${params.client_reference_id}`
       const session = {
         id, object: 'checkout.session', mode: params.mode, status: 'open', customer: params.customer,
-        client_reference_id: params.client_reference_id, livemode: false, url: `https://checkout.stripe.com/${id}`,
+        client_reference_id: params.client_reference_id, livemode: live, url: `https://checkout.stripe.com/${id}`,
       }
       sessions.set(id, session)
       return session
     }
     if (path.startsWith('/v1/checkout/sessions/')) return sessions.get(path.split('/').at(-1))
-    if (path === '/v1/billing_portal/sessions') return { livemode: false, url: 'https://billing.stripe.com/test' }
+    if (path === '/v1/billing_portal/sessions') return { livemode: live, url: 'https://billing.stripe.com/test' }
     if (path.startsWith('/v1/subscriptions/')) {
       const sub = subscriptions.get(path.split('/').at(-1))
       if (sub) return sub
@@ -39,7 +41,7 @@ function fixture(t) {
     throw new Error('Unavailable test resource')
   })
 
-  async function start(key = testKey, signing = secret) {
+  async function start(key = testKey, signing = secret, mode = undefined) {
     const app = express()
     app.use('/api/billing/webhook', express.raw({ type: 'application/json' }))
     app.use(express.json())
@@ -51,7 +53,7 @@ function fixture(t) {
     }
     const previous = process.env
     try {
-      process.env = { ...previous, STRIPE_SECRET_KEY: key, STRIPE_WEBHOOK_SECRET: signing }
+      process.env = { ...previous, STRIPE_SECRET_KEY: key, STRIPE_WEBHOOK_SECRET: signing, HP_STRIPE_MODE:mode }
       installBilling({ app, db, origin, auth })
     } finally {
       process.env = previous
@@ -79,7 +81,7 @@ function fixture(t) {
     }
     return { request, send }
   }
-  return { start, sessions, subscriptions, calls, db }
+  return { start, sessions, subscriptions, calls, db, liveFixtures:()=>{fixtureLive=true} }
 }
 
 test('sandbox requires auth, isolates accounts and cannot grant or influence Stripe state', async t => {
@@ -217,4 +219,22 @@ test('monthly checkout refreshes current status, retries failed webhooks and res
   await send('customer.subscription.created', sub)
   assert.equal((await request()).subscription.status, 'open')
   assert.equal(sessions.size, 2)
+})
+
+test('live mode needs explicit selection, its own database and matching signed amount',async t=>{
+  const {start,liveFixtures,sessions}=fixture(t)
+  liveFixtures()
+  const key=testKey.replace('test','live')
+  const {request,send}=await start(key,secret,'live')
+  assert.equal((await request()).mode,'stripe-live')
+  await request('/checkout',{mode:'payment'})
+  const [s]=sessions.values()
+  const paid={...s,payment_status:'paid',currency:'usd',amount_total:1500}
+  await send('checkout.session.completed',paid,{expected:400})
+  await send('checkout.session.completed',{...paid,amount_total:100},{live:true,expected:503})
+  assert.equal((await request()).payment,'open')
+  await send('checkout.session.completed',paid,{live:true})
+  assert.equal((await request()).payment,'paid')
+  const switched=await start()
+  await switched.request('',undefined,'alex',503)
 })

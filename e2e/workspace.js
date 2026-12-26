@@ -31,12 +31,11 @@ export async function press(locator) {
 }
 
 export async function openTool(page, name) {
-  if (test.info().project.use.isMobile) {
+  const label = name === 'Portfolio' ? 'Overview' : name
+  if (await page.evaluate(() => matchMedia('(max-width: 900px)').matches)) {
     await press(button(page, 'Menu'))
-    await press(button(page.getByRole('dialog'), name))
-  } else {
-    await press(button(page.getByRole('navigation'), name))
   }
+  await press(button(page.getByRole('navigation', { name: 'Workspace' }), label))
 }
 
 export async function fitsScreen(page) {

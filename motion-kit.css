@@ -1,0 +1,49 @@
+.sr-only { position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.reveal.is-revealed { animation:mk-rise .7s cubic-bezier(.2,.72,.14,1) both }
+.count-up { font-variant-numeric:tabular-nums }
+@keyframes mk-rise { from { opacity:0; transform:translateY(26px) } }
+
+.ticker { display:flex; align-items:stretch; background:#1e1e1e; color:#f2efe9; border-block:1px solid #000 }
+.ticker-window { overflow:hidden; flex:1; min-width:0; mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent) }
+.ticker-track { display:flex; width:max-content; animation:mk-ticker 38s linear infinite }
+.ticker:is(:hover,[data-paused=true]) .ticker-track { animation-play-state:paused }
+.ticker-set { display:flex }
+.ticker-set span { display:flex; align-items:center; gap:10px; padding:16px 26px; white-space:nowrap; font-size:13px; font-weight:600 }
+.ticker-set i { width:8px; height:8px; border-radius:50%; background:#69c3a0 }
+.ticker-set b { font:600 10px/1 ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; color:#8fd6b9; border:1px solid currentColor; padding:4px 6px }
+.ticker-set [data-state='Needs action'] i { background:#ff6343 }
+.ticker-set [data-state='Needs action'] b { color:#ff947d }
+.ticker-set [data-state=Unreviewed] i { background:#a7a39b }
+.ticker-set [data-state=Unreviewed] b { color:#c5c1b9 }
+#root .ticker button { flex:none; width:48px; margin:0; padding:0; display:grid; place-items:center; background:#1e1e1e; color:#ddd9d2; border:0; border-left:1px solid #ffffff26; border-radius:0; box-shadow:none; cursor:pointer }
+#root .ticker button:hover { color:#ff947d }
+.ticker button svg { width:16px; height:16px }
+@keyframes mk-ticker { to { transform:translateX(-50%) } }
+
+.how-video { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:clamp(18px,3vw,36px); align-items:center; padding:clamp(18px,3vw,32px); margin:22px 0; color:#fff;
+  background:linear-gradient(90deg,#ffffff0c 1px,transparent 1px),linear-gradient(#ffffff0c 1px,transparent 1px),#1e1e1e; background-size:25px 25px; text-align:left }
+#root .how-video h2 { font-size:clamp(24px,2.6vw,34px); line-height:1.05; letter-spacing:-.045em; text-transform:uppercase; color:#fff; margin:8px 0 10px }
+#root .how-video p { color:#e2ded8; font-size:14px; line-height:1.55; margin:0 0 12px; max-width:46ch }
+#root .how-video .how-video-kicker { display:flex; align-items:center; gap:7px; color:#ff947d; font:600 11px/1.4 ui-monospace,monospace; letter-spacing:.06em; text-transform:uppercase }
+#root .how-video summary { cursor:pointer; font-weight:700; font-size:13px; color:#ff947d; min-height:32px }
+.how-video ol { margin:8px 0 0; padding-left:20px; font-size:13px; line-height:1.55; color:#e2ded8 }
+.how-video li { margin-bottom:6px }
+.how-video-copy, .how-video-frame { min-width:0 }
+.how-video-frame { position:relative; aspect-ratio:16/9; background:#111; box-shadow:-9px 9px 0 #ff6343 }
+.how-video-frame video { display:block; width:100%; height:100% }
+#root .how-video .how-video-poster { position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0; border:0; border-radius:0; background:#111; overflow:hidden; cursor:pointer }
+.how-video-poster img { width:100%; height:100%; object-fit:cover; transition:transform .5s cubic-bezier(.2,.72,.14,1) }
+.how-video-poster:hover img { transform:scale(1.035) }
+.how-video-poster span { position:absolute; left:50%; top:50%; translate:-50% -50%; display:grid; place-items:center; width:66px; height:66px; border-radius:50%; background:#ff6343; color:#161616; animation:mk-ping 2.4s ease-out infinite }
+.how-video-poster span svg { width:26px; height:26px; fill:currentColor; margin-left:3px }
+#root .how-video :is(button,summary):focus-visible { outline:3px solid #ff947d; outline-offset:3px }
+.how-video-missing { border:1px dashed #ffffff55; padding:18px }
+@keyframes mk-ping { 0% { box-shadow:0 0 0 0 #ff634399 } 70%,100% { box-shadow:0 0 0 20px #ff634300 } }
+@media(max-width:760px) { .how-video { grid-template-columns:minmax(0,1fr) } .how-video-frame { box-shadow:-5px 5px 0 #ff6343; margin-left:5px } }
+@media(prefers-reduced-motion:reduce) {
+  .reveal.is-revealed,.ticker-track,.how-video-poster span { animation:none!important }
+  .ticker-window { overflow-x:auto }
+  #root .ticker button { display:none }
+  .how-video-poster img { transition:none }
+}
+@media print { .how-video,.ticker { display:none } }

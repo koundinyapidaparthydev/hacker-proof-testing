@@ -8,6 +8,6 @@ test('guest hosting explains unavailable sign-in and verification without callin
     await noDemo(page)
     await fitsScreen(page)
     await press(page.getByRole('link', { name: /Return to HackerProof/i }))
-    await expect(start(page)).toContainText('Start your first assessment')
+    await expect(page.getByRole('link',{name:'Try the demo'})).toBeVisible()
   }
 })

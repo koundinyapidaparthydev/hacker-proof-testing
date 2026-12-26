@@ -2,9 +2,9 @@ import {
   test, expect, button, portfolio, start, progress, press, openTool, fitsScreen, noDemo, createAssessment, decide,
 } from './workspace.js'
 
-test('both home URLs and workspace routes open a real, empty portfolio', async ({ page, isMobile, browserName }, info) => {
+test('workspace routes open a real, empty portfolio', async ({ page, isMobile, browserName }, info) => {
   expect(info.project.name).toContain(`${browserName}-${isMobile ? 'phone' : 'desktop'}`)
-  for (const url of ['/', '/#/', '/#/workspace', '/#/local']) {
+  for (const url of ['/#/workspace', '/#/local']) {
     await page.goto(url)
     await expect(start(page)).toContainText('Start your first assessment')
     await expect(start(page).getByRole('button')).toHaveCount(4)
@@ -46,7 +46,7 @@ test('demo edits, sample report, reset and exit never change the guest portfolio
   await press(button(page, 'Reset'))
   await expect(progress(page)).toContainText('9 of 12 controls reviewed')
   await press(page.getByRole('link', { name: 'Exit demo' }))
-  await expect(page).toHaveURL(/#\/$/)
+  await expect(page).toHaveURL(/#\/local$/)
   await expect(portfolio(page)).toContainText('Guest records')
   await noDemo(page)
   await press(button(portfolio(page), /Guest records/))
@@ -88,7 +88,7 @@ test('portable HTML opens directly in guest mode without install or account acce
 })
 
 test('both video guides play inline, pause and close with a transcript', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/#/local')
   for (const [title, transcript] of [
     ['Create an assessment', 'Choose the asset type'],
     ['Review evidence', 'Open a control'],
@@ -115,4 +115,122 @@ test('both video guides play inline, pause and close with a transcript', async (
     await press(button(dialog, 'Close'))
     await expect(page.locator('video')).toHaveCount(0)
   }
+})
+
+test('workspace views survive reload and browser back', async ({ page }) => {
+  await page.goto('/#/local')
+  await openTool(page, 'Settings')
+  await expect(page).toHaveURL(/view=settings$/)
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await openTool(page, 'Action center')
+  await expect(page.getByRole('heading', { name: 'Action center' })).toBeVisible()
+  await expect(page).toHaveURL(/view=actions$/)
+  await page.goBack()
+  await expect(page).toHaveURL(/view=settings$/)
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+  await fitsScreen(page)
+})
+
+test('public walkthrough, About and guest entry',async({page})=>{
+  await page.goto('/')
+  await expect(page.getByRole('heading',{level:1})).toContainText('What can you')
+  await fitsScreen(page)
+  await press(button(page,'Decision'))
+  await press(button(page,'Yes, confirmed'))
+  await expect(page.getByText('Approval recorded.',{exact:false})).toBeVisible()
+  await press(page.getByRole('link',{name:'About',exact:true}).first())
+  await expect(page.getByRole('heading',{level:1})).toContainText('A review')
+  await press(page.getByRole('link',{name:'Local workspace'}))
+  await expect(start(page)).toBeVisible()
+})
+
+test('lesson search and device bookmarks persist across reload', async ({page}) => {
+  await page.goto('/#/local?view=learning')
+  const library = page.locator('.lessons')
+  await expect(library.getByRole('status')).toHaveText('320 lessons')
+  await library.getByRole('searchbox').fill('Verify the intended audience')
+  await library.locator('summary').first().click()
+  await press(button(library,'Bookmark'))
+  await page.reload()
+  await library.getByRole('checkbox').check()
+  await expect(library.locator('summary')).toHaveCount(1)
+  await fitsScreen(page)
+})
+
+test('portfolio summaries distinguish private grades, reports and individual actions',async({page})=>{
+  await page.goto('/#/local')
+  await createAssessment(page,'Inventory','Hardware','Workshop')
+  await page.goto('/#/local?view=certificates')
+  await expect(page.getByText(/Local grade U/)).toBeVisible()
+  await page.goto('/#/local?view=reports')
+  await expect(page.getByText(/0 of 8 reviewed/)).toBeVisible()
+  await page.goto('/#/local?view=actions')
+  await press(button(page,'Needs action'))
+  await expect(page.getByText('No follow-ups to show.')).toBeVisible()
+  await press(button(page,'Unreviewed'))
+  await press(button(page,/Physical custody/))
+  await expect(page.getByRole('dialog')).toContainText('Physical custody')
+})
+
+test('walkthrough pauses, accepts keyboard choices and respects reduced motion', async ({ page }) => {
+  await page.goto('/')
+  const walk = page.getByRole('region', { name: 'Interactive example' })
+  await press(button(walk, 'Pause'))
+  await expect(walk.locator('.timeline i')).toHaveCSS('animation-play-state', 'paused')
+  await press(button(walk, 'Play'))
+  await expect(walk.locator('.timeline i')).toHaveCSS('animation-play-state', 'running')
+  await button(walk, 'Evidence').press('ArrowRight')
+  await expect(button(walk, 'Decision')).toBeFocused()
+  await press(button(walk, 'Still missing'))
+  await expect(walk).toContainText('Needs action')
+  await press(button(walk, 'Replay'))
+  await expect(button(walk, 'Evidence')).toHaveAttribute('aria-pressed', 'true')
+  await page.emulateMedia({ reducedMotion:'reduce' })
+  await page.reload()
+  await expect(walk).toHaveAttribute('data-mode','manual')
+  await expect(walk.locator('.sheet')).toHaveCSS('animation-name','none')
+  await press(button(walk,'Decision'))
+  await press(button(walk,'Yes, confirmed'))
+  await press(button(walk,'Evidence'))
+  await expect(walk.locator('.stamp')).toHaveText('Signed')
+  await press(button(page,/Review the evidence/))
+  await expect(page.getByText(/The team checked 42 accounts/)).toBeVisible()
+  await fitsScreen(page)
+})
+
+test('rapid page changes settle on the chosen view and guidance previews follow settings', async ({page}) => {
+  await page.goto('/#/local')
+  await expect(start(page)).toBeVisible()
+  await page.evaluate(() => {
+    location.hash = '#/local?view=reports'
+    location.hash = '#/local?view=learning'
+    location.hash = '#/local?view=settings'
+  })
+  await expect(page.getByRole('heading',{name:'Settings'})).toBeVisible()
+  await page.getByLabel('Experience level').selectOption('expert')
+  await expect(page.locator('.guidance-preview')).toContainText('Reference the dated access approval.')
+  await expect(page.locator('html')).not.toHaveAttribute('data-turn', /.+/)
+  await page.goBack()
+  await expect(page.getByRole('heading',{name:'Learning center'})).toBeVisible()
+  await page.emulateMedia({ reducedMotion:'reduce' })
+  await page.goto('/#/local?view=certificates')
+  await expect(page.getByRole('heading',{name:'Certificates'})).toBeVisible()
+  await expect(page.locator('.page-drawing .seal')).toHaveCSS('animation-name','none')
+  await expect(page.locator('html')).not.toHaveAttribute('data-turn', /.+/)
+  await fitsScreen(page)
+})
+
+test('dashboard dial and report show the decisions saved in this review',async({page})=>{
+  await page.goto('/#/local')
+  await createAssessment(page,'Studio','Hardware','Tablets')
+  await decide(page,/Physical custody/,'Supported','Inventory signed')
+  await press(button(page,'Back to portfolio'))
+  await expect(page.locator('.portfolio-dial')).toContainText('1/8')
+  await press(button(page,'Continue review'))
+  await press(button(page,'View report'))
+  await expect(page.locator('.decision-strip i')).toHaveCount(8)
+  await expect(page.locator('.decision-strip [data-status=supported]')).toHaveCount(1)
+  await fitsScreen(page)
 })

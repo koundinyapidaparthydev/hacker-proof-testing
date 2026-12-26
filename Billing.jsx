@@ -41,13 +41,15 @@ export function Billing({ api }) {
   }, [request])
 
   const sandbox = billing?.mode === 'sandbox'
+  const live = billing?.mode === 'stripe-live'
   const sub = billing?.subscription
   return <>
     <p>Support this account with a one-time payment or a monthly subscription. Payments never change assessment grades or results.</p>
     {billing && <>
       <div className="hint">
-        <b>{sandbox ? 'Local sandbox' : 'Stripe test mode'}</b>
+        <b>{sandbox ? 'Local sandbox' : live ? 'Live payments via Stripe' : 'Stripe test mode'}</b>
         {sandbox ? 'Simulate checkout without a card. Nothing is sent to Stripe and no paid status is granted.'
+          : live ? 'Real charges apply. The monthly plan renews until canceled. You can cancel in the Stripe customer portal.'
           : 'Use test details only. No real charges. After returning, refresh to see confirmed changes.'}
       </div>
       <div className="picker" aria-live="polite">
@@ -58,12 +60,12 @@ export function Billing({ api }) {
           const title = `${name} · $${(cents / 100).toFixed(2)} USD${monthly ? '/month' : ''}`
           if (!available) return <div className="preview-row" key={mode}>
             <span>{title}</span>
-            <strong>{labels[status] || status}
+            <strong>{live && status==='paid'?'Paid':live && status==='active'?'Active':labels[status] || status}
               {monthly && sub.cancelAt ? <small>Ends {new Date(sub.cancelAt * 1000).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' })} PT</small> : null}
             </strong>
           </div>
           return <button key={mode} type="button" disabled={busy} onClick={() => request('checkout', { mode })}>
-            <span>{title}<small>{labels[status] || status}</small></span>
+            <span>{title}<small>{live && status==='paid'?'Paid':live && status==='active'?'Active':labels[status] || status}</small></span>
             {sandbox ? <ArrowRight/> : <ExternalLink/>}
           </button>
         })}

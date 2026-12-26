@@ -1,3 +1,4 @@
+import { Drawing } from './Motion'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowUpRight, ChevronRight, CircleCheck, CircleDashed, FileBadge, Layers3,
@@ -13,6 +14,7 @@ import assessmentWebM from './assessment-guide.webm?inline'
 import evidenceMP4 from './evidence-guide.mp4?inline'
 import evidenceWebM from './evidence-guide.webm?inline'
 import './dashboard.css'
+import { HowItWorks } from './motion-kit'
 
 const guides = [
   {
@@ -78,7 +80,7 @@ function GuideArtwork({ id }) {
   </span>
 }
 
-function Guides({ play }) {
+export function Guides({ play }) {
   return <section className="guides" aria-labelledby="guides-title">
     <h2 id="guides-title">Video guides</h2>
     <div className="guide-grid">{guides.map(guide =>
@@ -106,10 +108,10 @@ function Start({ create }) {
   </section>
 }
 
-function toCard(item) {
+export function toCard(item) {
   if (!item.records) return item
   const { reviewed, rows, percent, actions } = summarize(item)
-  return { ...item, grade: grade(item), progress: { reviewed, total: rows.length, percent, action: actions.length } }
+  return { ...item, grade: grade(item), progress: { reviewed, total: rows.length, percent, pending: rows.length - reviewed, action: actions.length } }
 }
 
 function Portfolio({ items, filter, setFilter, query, setQuery, reminders, open, user }) {
@@ -164,18 +166,56 @@ function Portfolio({ items, filter, setFilter, query, setQuery, reminders, open,
   </section>
 }
 
-export function Dashboard({ setModal, temporary, ...portfolio }) {
+function ReviewNext({ items, open, create }) {
+  const cards = items.map(toCard)
+  const total = cards.reduce((sum,item)=>sum+item.progress.total,0)
+  const done = cards.reduce((sum,item)=>sum+item.progress.reviewed,0)
+  const next = cards.find(item => item.progress?.reviewed < item.progress?.total || item.grade === 'U')
+  return <section className="review-next" aria-label="Recommended next step">
+    <div className="portfolio-dial">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="44"/>
+        <circle cx="50" cy="50" r="44" pathLength="100" strokeDasharray={`${total ? done*100/total : 0} 100`}/>
+      </svg>
+      <strong style={{fontSize:String(total).length > 3 ? 12 : undefined}}>{done}/{total}</strong><small>Reviewed</small>
+    </div>
+    <div className="next-label"><span className="signal-dot"/> NEXT STEP</div>
+    <div className="next-content">
+      <div><h2>{next ? `Continue ${next.company}` : 'Start an assessment'}</h2>
+        <p>{next ? 'Review the remaining evidence and keep your assessment moving.' : 'Choose an asset, review its documentation and track your decisions.'}</p></div>
+      <button className="primary" onClick={() => next ? open(next.id) : create('website')}>
+        {next ? 'Continue review' : 'Create assessment'} <ArrowUpRight/>
+      </button>
+    </div>
+  </section>
+}
+
+export function Dashboard({ view = 'overview', setModal, temporary, ...portfolio }) {
   const create = type => setModal({ create: type })
-  return <div className="dashboard">
+  return <div className="dashboard" key={view}>
     <div className="dashboard-title between">
-      <div><h1>Assessment dashboard</h1>
+      <div><h1>{view === 'overview' ? 'Assessment dashboard' : view === 'assets' ? 'My assets' : 'Assessments'}</h1>
         <span>{portfolio.user ? <><Server/>Account workspace</> :
           <><Monitor/>Local workspace <i/> {temporary ? 'Temporary changes' : 'Saved in this browser'}</>}</span>
       </div>
+      {(view !== 'overview' || !portfolio.items.length) && <Drawing kind={view}/>}
       <button className="primary" onClick={() => create('website')}><Plus/>New assessment</button>
     </div>
-    {portfolio.items.length ? <Portfolio {...portfolio}/> : <Start create={create}/>}
-    <Guides play={guide => setModal({ guide })}/>
+    {view === 'overview' && portfolio.items.length > 0 && <ReviewNext items={portfolio.items} open={portfolio.open} create={create}/>}
+    {view === 'assets' && portfolio.items.length > 0 ? <section className="inventory">
+      {Object.entries(assets).map(([type, asset]) => {
+        const group = portfolio.items.filter(item => assetType(item) === type)
+        return <section key={type} className="panel-card">
+          <h2>{asset.name} · {group.length}</h2>
+          <div className="panel-list">{group.map(item => <button key={item.id} onClick={() => portfolio.open(item.id)}>
+            <strong>{item.company}</strong><span>{item.url}</span><ChevronRight/>
+          </button>)}</div>
+          <button onClick={() => create(type)}><Plus/>Add {asset.name.toLowerCase()}</button>
+        </section>
+      })}
+    </section> : portfolio.items.length ? <Portfolio {...portfolio}/> : <Start create={create}/>}
+    {view === 'overview' && <HowItWorks/>}
+    {view === 'overview' && <Guides play={guide => setModal({ guide })}/>}
     <div className="dashboard-note"><ShieldCheck/>Documentation only. HackerProof never visits links or inspects devices.</div>
   </div>
 }

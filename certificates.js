@@ -4,7 +4,7 @@ import { grade, authorityMethods, sourceMethods } from './grading.js'
 import { assetType, checklist } from './review.js'
 
 // Consent changes increment the review version but are not a reassessment.
-function evidenceDigest(review) {
+export function evidenceDigest(review) {
   const decisions = checklist(review).map(({ id }) => {
     const entry = review.records[id]
     return [id, entry?.status, entry?.note, entry?.attestation?.asOf]
