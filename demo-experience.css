@@ -6,36 +6,14 @@
   color: #514b44;
   font-size: 14px;
 }
-.demo-experience .demo-kicker {
-  color: #a5371d;
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: .09em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
 .demo-experience .intro h1 {
   font-weight: 820;
   letter-spacing: -.05em;
 }
-.demo-guide {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 20px;
-  margin: 0 0 18px;
-  border: 1px solid #d5d0c8;
-  background: #fffdf9;
-  border-radius: 4px;
-}
-.demo-guide strong { font-size: 17px; }
-.demo-guide p { margin: 4px 0 0; color: #585550; font-size: 14px; }
-.demo-guide button { flex-shrink: 0; color: #202020; background: #ff6545; border-radius: 3px; }
 #demo-controls { scroll-margin-top: 16px; }
-@media (max-width: 600px) {
-  .demo-guide { align-items: flex-start; flex-direction: column; }
-}
+#root .demo-experience .actions .review-jump { color:#202020; background:#ff6545; border-radius:3px }
+.demo-experience .demo-more { margin:16px 0 18px }
+.demo-experience .demo-more>summary { cursor:pointer; min-height:44px; display:list-item; padding:12px 16px; box-sizing:border-box; border:1px solid #d5d0c8; background:#fffdf9; border-radius:4px; font-weight:700; margin-bottom:12px }
 
 /* The sample uses the same paper, ink and coral as the public pages. */
 .demo-experience { --accent:#a5371d; --navy:#202020; --muted:#585550; min-height:100vh; background:#f5f4f0; color:#202020; overflow-x:clip }
@@ -45,8 +23,6 @@
 .demo-experience>header .sample { background:#fff0ea; border-color:#f3b9a8; color:#8d2912 }
 .demo-experience .intro h1 { font-size:clamp(32px,4.6vw,58px); text-transform:uppercase; line-height:1 }
 .demo-experience .intro>div:first-child { animation:demo-rise .55s cubic-bezier(.2,.72,.14,1) both }
-.demo-experience .demo-guide { animation:demo-rise .55s .1s cubic-bezier(.2,.72,.14,1) both; border-left:4px solid #ff6545 }
-.demo-experience .demo-guide button:hover { transform:translate(-2px,-2px); box-shadow:4px 4px #222 }
 .demo-experience .summary { background:#202020; border-radius:4px; animation:demo-rise .6s .2s cubic-bezier(.2,.72,.14,1) both }
 .demo-experience .summary .waves { stroke:#ff6545; animation:demo-wave 7s ease-in-out infinite alternate; transform-origin:right center }
 .demo-experience .summary span { color:#edeae6 }

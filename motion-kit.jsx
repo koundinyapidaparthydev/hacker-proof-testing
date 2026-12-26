@@ -65,11 +65,10 @@ export function Ticker({ items, label }) {
 }
 
 export const walkthroughSteps = [
-  ['Create an assessment', 'Choose a website, mobile app, hardware group or firewall, then give it a label.'],
-  ['Record a decision', 'Compare a control with your records. Mark it Supported or Needs action and add a redacted note.'],
-  ['Read the report', 'See progress, the documentation grade and open follow-ups. Print or save a PDF.'],
-  ['Review a public page', 'On the hosted site, enter a page you may review and watch the evidence arrive.'],
-  ['Approve, then generate', 'Check what is shared. Only after you consent is the summary sent for AI review.'],
+  ['Enter', 'a public page you may review.'],
+  ['Watch', 'the browser capture it.'],
+  ['Approve', 'what gets shared.'],
+  ['Read', 'the report.'],
 ]
 
 // The recording is a separate file next to the page. It is requested only after Play,
@@ -86,12 +85,11 @@ export function HowItWorks() {
   }, [playing])
   return <section className="how-video" aria-labelledby="how-video-title">
     <div className="how-video-copy">
-      <p className="how-video-kicker"><Clapperboard size={14}/> Under a minute · captioned · no sound</p>
-      <h2 id="how-video-title">How HackerProof works</h2>
-      <p>One pass from an empty workspace to a report, recorded in the app with made-up records.</p>
+      <p className="how-video-kicker"><Clapperboard size={14}/> Website review · no sound</p>
+      <h2 id="how-video-title">How it works</h2>
       <details>
-        <summary>Read the walkthrough</summary>
-        <ol>{walkthroughSteps.map(([name, text]) => <li key={name}><strong>{name}.</strong> {text}</li>)}</ol>
+        <summary>Steps</summary>
+        <ol>{walkthroughSteps.map(([name, text]) => <li key={name}><strong>{name}</strong> {text}</li>)}</ol>
       </details>
     </div>
     {available && !error ? <div className="how-video-frame">
@@ -102,6 +100,6 @@ export function HowItWorks() {
         <img src="./how-it-works.jpg" alt="" width="1280" height="720" loading="lazy" onError={() => setError(true)}/>
         <span><Play/></span>
       </button>}
-    </div> : <p className="how-video-missing" role="status">The video is available in the installed or hosted app. The written walkthrough covers the same steps.</p>}
+    </div> : <p className="how-video-missing" role="status">Video plays in the hosted or installed app.</p>}
   </section>
 }

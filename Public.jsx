@@ -1,6 +1,6 @@
 import { Drawing } from './Motion'
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Pause, Play, RotateCcw, Check, ArrowUpRight, Plus, CornerDownRight } from 'lucide-react'
+import { ArrowRight, Pause, Play, RotateCcw, Check, ArrowUpRight, Plus } from 'lucide-react'
 import { Brand } from './ui'
 import { CountUp, HowItWorks, Reveal, Ticker } from './motion-kit'
 import './public.css'
@@ -111,11 +111,10 @@ function Walkthrough() {
               </svg>}
             </button>)}
           </div>
-          <small><CornerDownRight/>Choose an answer to update the report.</small>
         </div>}
         {step === 2 && <div className="verdict" data-ok={approved}>
           <strong>{approved ? <Check/> : <ArrowUpRight/>}{approved ? 'Supported' : 'Needs action'}</strong>
-          <p>{approved ? 'Approval recorded. No open follow-up.' : 'Request the signed review from the access manager.'}</p>
+          <p>{approved ? 'Approval recorded.' : 'Request the signed review.'}</p>
           <button onClick={() => jump(1, true)}>Change decision <RotateCcw/></button>
         </div>}
       </div>
@@ -140,9 +139,9 @@ function Walkthrough() {
 }
 
 const process = [
-  ['Choose a scope', 'Label a site, app, hardware group or firewall.', 'Northstar Commerce picks its storefront. The website address is a label. HackerProof never visits it.'],
-  ['Review the evidence', 'Reference a policy or approval. Leave unanswered questions open.', 'The team checked 42 accounts. The manager’s sign-off is missing, so the reviewer records a follow-up.'],
-  ['Share the outcome', 'Preview the report and check private notes before printing.', 'The report lists the missing sign-off. Once the manager supplies it, change the decision and preview the updated report.'],
+  ['Choose a scope', 'Site, app, hardware or firewall. The address is only a label.'],
+  ['Review the evidence', 'The team checked 42 accounts. Sign-off is missing, so it becomes a follow-up.'],
+  ['Share the outcome', 'Check private notes, then print the report.'],
 ]
 
 function Method() {
@@ -152,14 +151,14 @@ function Method() {
   const [revealed, reveal] = useState(false)
   useEffect(() => { if (visible) reveal(true) }, [visible])
   return <section className="method" ref={section} data-revealed={revealed}>
-    <h2>From records to a report</h2>
-    {process.map(([name, description, example], index) => <div key={name} style={{ '--i': index }}>
+    <h2>Records to report</h2>
+    {process.map(([name, detail], index) => <div key={name} style={{ '--i': index }}>
       <h3><button onClick={() => setOpened(opened === index ? null : index)}
         aria-expanded={opened === index} aria-controls={'example-' + index}>
-        <b>0{index + 1}</b><strong>{name}</strong><span>{description}</span><Plus/>
+        <b>0{index + 1}</b><strong>{name}</strong><Plus/>
       </button></h3>
       <div id={'example-' + index} aria-hidden={opened !== index}>
-        <p><span>{example}</span></p>
+        <p><span>{detail}</span></p>
       </div>
     </div>)}
   </section>
@@ -173,10 +172,10 @@ const examples = [
 ]
 
 const kinds = [
-  ['assessments', 'Website', 'Access, encryption, backups and release approvals.'],
-  ['assets', 'Mobile app', 'Permissions, storage, SDKs and distribution.'],
-  ['settings', 'Hardware', 'Custody, firmware, repair and retirement.'],
-  ['lock', 'Firewall', 'Policies, exceptions, changes and recertification.'],
+  ['assessments', 'Website', 'Access · encryption · backups'],
+  ['assets', 'Mobile app', 'Permissions · storage · SDKs'],
+  ['settings', 'Hardware', 'Custody · firmware · repair'],
+  ['lock', 'Firewall', 'Policies · exceptions · changes'],
 ]
 
 // Pointer tilt is decoration only. Keyboard and touch users get the same static card.
@@ -208,8 +207,7 @@ function Facts() {
 
 function Inside() {
   return <Reveal as="section" className="inside">
-    <div><b>Under the hood</b><h2>See how it is built</h2>
-      <p>The architecture, the live review flow and the privacy boundaries, drawn as animated diagrams.</p></div>
+    <h2>How it is built</h2>
     <a className="ink" href="#/architecture">Open the architecture <ArrowRight/></a>
   </Reveal>
 }
@@ -228,12 +226,13 @@ function Home({ user }) {
           </svg></em> about</span>{' '}
           <span>your security?</span>
         </h1>
-        <p>Review your records, flag missing evidence and build a report you can explain.</p>
+        <p>Spot missing evidence. Get a clear report.</p>
         <div className="links">
           {hosted && <a className="website-cta" href="./website.html">Check a website <ArrowRight/></a>}
           <a className="ink demo-cta" href={hosted ? "#/live-review" : "#/demo"}>Try the demo <ArrowRight/></a>
           <a href={user ? '#/workspace' : '#/local'}>{user ? 'My workspace' : 'Start a guest review'} <ArrowUpRight/></a>
         </div>
+        <small className="limit">Documentation review, not a security test or certification.</small>
       </div>
       <div className="stage">
         <span className="chip chip-a" aria-hidden="true"><Check/> Policy referenced</span>
@@ -244,8 +243,7 @@ function Home({ user }) {
     <Ticker items={examples} label="Example control decisions"/>
     <Facts/>
     {hosted && <a className="release-path" href="./website.html#demo">
-      <div><b>INTERACTIVE REPORT · SAMPLE STORE</b><h2>What changed since the last release?</h2>
-        <p>The score stayed at 79. See which two checks broke and which two improved.</p></div>
+      <div><b>SAMPLE STORE · SCORE HELD AT 79</b><h2>2 checks broke. 2 improved.</h2></div>
       <span>Compare releases <ArrowUpRight/></span>
     </a>}
     <Method/>
