@@ -26,7 +26,7 @@ export function publicMarkdown(source) {
 
 export function publicArchitecture() {
   const id = 'virtual:architecture'
-  const files = ['ARCHITECTURE.md', 'architecture-design.md']
+  const files = ['HLD.md', 'LLD.md', 'ARCHITECTURE.md', 'architecture-design.md']
   return {
     name: 'public-architecture',
     resolveId: source => source === id ? '\0' + id : null,
@@ -37,8 +37,7 @@ export function publicArchitecture() {
         this.addWatchFile(path.pathname)
         return publicMarkdown(readFileSync(path, 'utf8'))
       })
-      text[1] = text[1].replace(/^# .*\n/, '')
-      return `export default ${JSON.stringify(text.join('\n\n'))}`
+      return `export default ${JSON.stringify(text.map(part => part.replace(/^# .*\n/, '')).join('\n\n'))}`
     },
   }
 }

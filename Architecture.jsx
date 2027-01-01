@@ -153,6 +153,14 @@ export function Architecture() {
         <p>AI sees a summary only after you approve.</p>
         <button type="button" aria-pressed={!flowing} onClick={() => setFlowing(!flowing)}>{flowing ? <><Pause size={15}/> Pause diagram motion</> : <><Play size={15}/> Animate diagrams</>}</button>
       </section>
+      <figure className="arch-video">
+        <video controls preload="none" playsInline poster="./architecture.jpg" aria-label="Narrated design walkthrough">
+          <source src="./architecture.webm" type="video/webm"/>
+          <source src="./architecture.mp4" type="video/mp4"/>
+          <track kind="captions" src="./architecture.vtt" srcLang="en" label="English"/>
+        </video>
+        <figcaption>Narrated walkthrough of the high-level and low-level design.</figcaption>
+      </figure>
       <div className="arch-layout">
         <nav className="arch-toc" aria-label="On this page">{sections.map((section, index) =>
           <button key={section.title} type="button" onClick={() => jump(index)}><b>{String(index + 1).padStart(2, '0')}</b>{section.title}</button>)}</nav>

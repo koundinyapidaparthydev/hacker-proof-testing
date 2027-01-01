@@ -32,7 +32,7 @@ for (const asset of assets) copyFileSync(asset, `${output}/${asset}`)
 await buildWebsite(output, notices+firebaseNotice, firebase)
 const files = ['website.html', 'index.html', 'hackerproof.html', ...assets]
 // Loaded only on demand, so these are published beside the shell but never precached.
-const media = ['how-it-works.mp4', 'how-it-works.webm', 'how-it-works.jpg']
+const media = ['how-it-works', 'architecture'].flatMap(name => ['mp4', 'webm', 'jpg', 'vtt'].map(type => `${name}.${type}`))
 for (const file of media) if (existsSync(file)) copyFileSync(file, `${output}/${file}`)
 await buildDiagrams(output)
 const onDemand = [...media, 'diagrams.js']

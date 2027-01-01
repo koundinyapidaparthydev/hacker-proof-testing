@@ -1,0 +1,16 @@
+{
+  "brand": "HackerProof",
+  "accent": "#ca3718",
+  "mermaid": "node_modules/mermaid/dist/mermaid.min.js",
+  "sources": ["HLD.md", "LLD.md"],
+  "slides": [
+    { "title": "How HackerProof works", "heading": "Evidence you can check, from one public page", "say": "This is how HackerProof works. First the high level design, then the low level design." },
+    { "title": "System context", "diagram": "HLD: system context", "say": "A site owner can use the web app, or ask their own AI. The AI calls our connector, which uses a private link to the review service. The service reads one public page and changes nothing." },
+    { "title": "Containers", "diagram": "HLD: containers", "say": "The web app is hosted on Firebase. Reviews run on Cloudflare Workers, with a cloud browser and a store for daily allowances. The connector calls no model. Your own AI writes the report." },
+    { "title": "A review from your AI", "diagram": "LLD: review from your AI", "say": "You ask for a review, and confirm that you own the page or have permission. The review service holds one place in the daily pool, opens the page, and returns the evidence. Your AI then reads the report guide and writes a report for you to verify." },
+    { "title": "Fair use of the daily pool", "diagram": "LLD: allowance states", "say": "Each review is reserved before it starts. It is counted only when evidence is collected. If collection fails, the place is returned." },
+    { "title": "Collecting evidence", "diagram": "LLD: evidence collector", "say": "The address must be a public secure site. An isolated browser loads it, takes up to three screenshots, and reads text and forms. Code signals come from fixed rules, and five security headers are checked." },
+    { "title": "Saved account reports", "diagram": "LLD: hosted account data", "say": "Signed in users keep reports that only they can read. Every save raises the version, so an older copy cannot overwrite a newer one." },
+    { "title": "Grading", "diagram": "LLD: how a grade is decided", "say": "Missing or outdated evidence gives grade U. With complete evidence, the gaps decide A, B, C or D. A private grade is not a certification." }
+  ]
+}
