@@ -3,6 +3,15 @@ import { Check, Copy } from 'lucide-react'
 
 const address = 'https://kp-mcp.live-demo-service.workers.dev/hackerproof/mcp'
 const command = `claude mcp add --transport http hackerproof ${address}`
+const works = [
+  ['Check security headers', 'Shows which of five common protective headers your page sends.'],
+  ['Flag code to look at', 'Points out patterns in the page code and addresses that deserve a closer look.'],
+  ['Look over forms', 'Counts forms, including password, file upload and off-site ones.'],
+  ['Read the page', 'Collects headings, links, visible text and images with no description.'],
+  ['Take screenshots', 'Captures up to three views of the page.'],
+  ['Guide the report', 'Gives your AI a report outline with plain wording rules and OWASP Top 10 labels.'],
+  ['Count reviews left', 'Tells you how many of today’s shared reviews remain.'],
+]
 const prompts = [
   'I own https://example.com. Review it with HackerProof and write a short report for a non-technical owner.',
   'Which security headers does my page send, and which should I add first? I have permission to review it.',
@@ -28,6 +37,8 @@ export function ConnectAi() {
   return <section className="essay connect-ai">
     <h1>Review a page from your own AI</h1>
     <p>HackerProof opens one public page in a read-only cloud browser and returns the evidence. Your AI writes the report. No account is needed.</p>
+    <h2>What it can do</h2>
+    <ul>{works.map(([name, detail]) => <li key={name}><strong>{name}.</strong> {detail}</li>)}</ul>
     <h2>Connector address</h2>
     <CopyField value={address} label="connector address"/>
     <h2>Claude</h2>
