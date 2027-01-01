@@ -41,3 +41,7 @@
   .arch-hero { margin-top:14px!important }
 }
 @media(max-width:420px) { .arch-toc { grid-template-columns:minmax(0,1fr) } }
+
+.arch-video { margin:28px 0 0 }
+.arch-video video { display:block; width:100%; aspect-ratio:16/9; background:#1e1e1e; border:1px solid #1e1e1e; box-shadow:7px 7px #ff6343 }
+.public .arch-video figcaption { font-size:13px; margin-top:14px }
