@@ -43,7 +43,7 @@ function route() {
   const validView = ['overview', 'assets', 'assessments', 'actions', 'certificates', 'reports', 'learning', 'settings'].includes(view) ? view : 'overview'
   if (hash === '/demo') return { page: 'demo' }
   if (hash === '/architecture') return { page: 'architecture' }
-  if (['/about','/privacy','/terms','/methodology'].includes(hash)) return {page:hash.slice(1)}
+  if (['/about','/privacy','/terms','/methodology','/connect-ai'].includes(hash)) return {page:hash.slice(1)}
   if (['/sign-in','/sign-up','/forgot','/verify','/reset'].includes(hash)) return {page:'sign-in', mode:hash.slice(1), token:new URLSearchParams(query).get('token')}
   const match = hash.match(/^\/(workspace|local)(?:\/([^/]+)(\/report)?)?$/)
   if (match) return { page: 'workspace', local: match[1] === 'local', view: validView, id: match[2] || null, report: Boolean(match[3]) }
@@ -407,7 +407,7 @@ function Root() {
   }, [verify])
   if (page.page === 'live-review' && !verify) return <LiveReview/>
   if (page.page === 'architecture' && !verify) return <Architecture/>
-  if (!verify && ['about','privacy','terms','methodology','home'].includes(page.page) && (page.page !== 'home' || !portable || location.hash === '#/' || import.meta.env.DEV) && !new URLSearchParams(location.search).has('billing')) return <Public page={page.page} user={user} connected={connected}/>
+  if (!verify && ['about','privacy','terms','methodology','connect-ai','home'].includes(page.page) && (page.page !== 'home' || !portable || location.hash === '#/' || import.meta.env.DEV) && !new URLSearchParams(location.search).has('billing')) return <Public page={page.page} user={user} connected={connected}/>
   if (guestHosting && (verify || page.page === 'sign-in')) return <>
     <header className="site-header"><nav className="between"><Brand href="./"/></nav></header>
     <main className="sign-page">
