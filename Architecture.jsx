@@ -62,7 +62,7 @@ function loadRenderer() {
         fontSize: '15px', primaryColor: '#fffefa', primaryBorderColor: '#1e1e1e', primaryTextColor: '#1e1e1e',
         secondaryColor: '#ffe1d7', tertiaryColor: '#eeeae2', lineColor: '#ca3718', textColor: '#1e1e1e',
         actorBkg: '#1e1e1e', actorTextColor: '#ffffff', actorBorder: '#1e1e1e', signalColor: '#ca3718',
-        signalTextColor: '#1e1e1e', noteBkgColor: '#ffe1d7', labelBoxBkgColor: '#ffe1d7',
+        signalTextColor: '#1e1e1e', noteBkgColor: '#ffe1d7', labelBoxBkgColor: '#ffe1d7', labelTextColor: '#1e1e1e', loopTextColor: '#1e1e1e',
       },
     })
     return mermaid
