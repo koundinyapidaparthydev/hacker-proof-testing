@@ -1,70 +1,70 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:01.793
+00:00:00.000 --> 00:00:01.905
 This is how HackerProof works.
 
-00:00:01.793 --> 00:00:05.141
+00:00:01.905 --> 00:00:05.461
 First the high level design, then the low level design.
 
-00:00:05.841 --> 00:00:09.022
+00:00:06.161 --> 00:00:09.629
 A site owner can use the web app, or ask their own AI.
 
-00:00:09.022 --> 00:00:13.558
+00:00:09.629 --> 00:00:14.575
 The AI calls our connector, which uses a private link to the review service.
 
-00:00:13.558 --> 00:00:16.798
+00:00:14.575 --> 00:00:18.108
 The service reads one public page and changes nothing.
 
-00:00:17.498 --> 00:00:19.527
+00:00:18.808 --> 00:00:21.317
 The web app is hosted on Firebase.
 
-00:00:19.527 --> 00:00:24.898
+00:00:21.317 --> 00:00:27.959
 Reviews run on Cloudflare Workers, with a cloud browser and a store for daily allowances.
 
-00:00:24.898 --> 00:00:26.689
+00:00:27.959 --> 00:00:30.173
 The connector calls no model.
 
-00:00:26.689 --> 00:00:28.539
+00:00:30.173 --> 00:00:32.461
 Your own AI writes the report.
 
-00:00:29.239 --> 00:00:33.392
+00:00:33.161 --> 00:00:37.766
 You ask for a review, and confirm that you own the page or have permission.
 
-00:00:33.392 --> 00:00:38.708
+00:00:37.766 --> 00:00:43.660
 The review service holds one place in the daily pool, opens the page, and returns the evidence.
 
-00:00:38.708 --> 00:00:42.862
+00:00:43.660 --> 00:00:48.265
 Your AI then reads the report guide and writes a report for you to verify.
 
-00:00:43.562 --> 00:00:45.955
+00:00:48.965 --> 00:00:51.642
 Each review is reserved before it starts.
 
-00:00:45.955 --> 00:00:48.699
+00:00:51.642 --> 00:00:54.711
 It is counted only when evidence is collected.
 
-00:00:48.699 --> 00:00:51.268
+00:00:54.711 --> 00:00:57.584
 If collection fails, the place is returned.
 
-00:00:51.968 --> 00:00:54.517
+00:00:58.284 --> 00:01:00.955
 The address must be a public secure site.
 
-00:00:54.517 --> 00:00:59.925
+00:01:00.955 --> 00:01:06.623
 An isolated browser loads it, takes up to three screenshots, and reads text and forms.
 
-00:00:59.925 --> 00:01:04.587
+00:01:06.623 --> 00:01:11.510
 Code signals come from fixed rules, and five security headers are checked.
 
-00:01:05.287 --> 00:01:08.332
+00:01:12.210 --> 00:01:15.594
 Signed in users keep reports that only they can read.
 
-00:01:08.332 --> 00:01:12.813
+00:01:15.594 --> 00:01:20.573
 Every save raises the version, so an older copy cannot overwrite a newer one.
 
-00:01:13.513 --> 00:01:16.112
+00:01:21.273 --> 00:01:24.781
 Missing or outdated evidence gives grade U.
 
-00:01:16.112 --> 00:01:19.377
+00:01:24.781 --> 00:01:29.188
 With complete evidence, the gaps decide A, B, C or D.
 
-00:01:19.377 --> 00:01:21.795
+00:01:29.188 --> 00:01:32.452
 A private grade is not a certification.

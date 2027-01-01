@@ -1,4 +1,5 @@
 {
+  "voice": "rehan",
   "brand": "HackerProof",
   "accent": "#ca3718",
   "mermaid": "node_modules/mermaid/dist/mermaid.min.js",
