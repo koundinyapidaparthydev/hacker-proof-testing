@@ -2,6 +2,14 @@
 
 Review existing documentation for a website, mobile app, hardware group or firewall. This installable web app (PWA) runs on desktop and mobile. The documentation workspace treats links and nicknames as assessment labels. It never requests a pasted link, checks whether an app exists, inspects equipment, reads system settings or verifies a control independently.
 
+## Review a page from your own AI
+
+```sh
+claude mcp add --transport http hackerproof https://kp-mcp.live-demo-service.workers.dev/hackerproof/mcp
+```
+
+The connector opens one public page in a read-only cloud browser and returns evidence. Your AI writes the report. No account is needed, and everyone shares 10 reviews a day. Review only pages you own or have permission to review. [Setup and data notes](https://hacker-proof-7ba1a.web.app/#/connect-ai)
+
 ## Run the full workspace
 
 Extract the ZIP, open a terminal in the folder containing `package.json` and use Node.js 24.12+ (tested with 24.24) and npm:

@@ -285,3 +285,13 @@
 }
 @media(max-width:480px) { .scope-grid { grid-template-columns:minmax(0,1fr) } }
 @media(prefers-reduced-motion:reduce){.public *,.public *::before,.public *::after{animation:none!important;transition:none!important}}
+
+.connect-ai h1 { font-size:clamp(36px,4.4vw,60px) }
+.connect-ai h2 { font-size:22px; line-height:1.2; letter-spacing:-.02em; margin:38px 0 12px }
+.connect-ai :is(ol,ul) { margin:0; padding-left:22px; max-width:62ch; font-size:17px; line-height:1.6; color:#454545 }
+.connect-ai li { margin:6px 0 }
+.copy-field { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+.copy-field code { flex:1 1 320px; min-width:0; overflow-wrap:anywhere; padding:12px 14px; background:#fff; border:1px solid #d2d0c9; font-size:14px }
+.copy-field button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border:1px solid #aaa69e; border-radius:2px; background:transparent; color:var(--navy); font-weight:600; cursor:pointer }
+.copy-field button svg { width:16px; height:16px }
+.copy-field span { font-size:14px; color:#454545 }

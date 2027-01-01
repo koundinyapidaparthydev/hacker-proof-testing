@@ -4,6 +4,7 @@ import { ArrowRight, Pause, Play, RotateCcw, Check, ArrowUpRight, Plus } from 'l
 import { Brand } from './ui'
 import { CountUp, HowItWorks, Reveal, Ticker } from './motion-kit'
 import './public.css'
+import { ConnectAi } from './ConnectAi'
 
 const scenes = ['Evidence', 'Decision', 'Report']
 const motionQuery = '(prefers-reduced-motion: reduce)'
@@ -255,17 +256,17 @@ function Home({ user }) {
 const info={
  about:['About HackerProof','A review should leave a record someone else can follow.', 'HackerProof helps owners and professional reviewers connect a security decision to the document behind it. Start with a website, mobile app, hardware group or firewall.','You supply the records. The documentation workspace does not visit the target. The separate website quality check can read selected public HTML with permission. A completed checklist can still have unresolved issues.'],
  methodology:['How reviews work','A decision needs a source.', 'Mark a control supported when the evidence answers the question. Choose needs action for a documented gap. Leave unknown answers unreviewed.','Progress counts decisions. Grade U means missing or outdated evidence. A means all controls are supported, B means one lower-priority gap, C means several and D means a high-priority gap. A private grade is no guarantee of security.'],
- privacy:['Privacy','Choose where your records live.', 'Guest reviews stay unencrypted in this browser. Clearing site data removes them. Anyone using the profile may see them.','The website quality check reads selected pages from your browser or from files you choose. Saving a website check keeps up to 30 reports per starting URL in this browser. Repeat checks run while the checker is open and catch up once on return. Delete history to stop them. On the hosted site, verified account reviews sync through Firebase. Only reports you explicitly copy to your account include website results. File contents and browser schedules stay local. Workspaces retain up to 10 prior versions with notes until the assessment is deleted. Sharing exposes current notes to reviewers. Check reports before sharing and omit secrets and personal details.'],
+ privacy:['Privacy','Choose where your records live.', 'Guest reviews stay unencrypted in this browser. Clearing site data removes them. Anyone using the profile may see them.','The website quality check reads selected pages from your browser or from files you choose. Saving a website check keeps up to 30 reports per starting URL in this browser. Repeat checks run while the checker is open and catch up once on return. Delete history to stop them. On the hosted site, verified account reviews sync through Firebase. Only reports you explicitly copy to your account include website results. File contents and browser schedules stay local. Workspaces retain up to 10 prior versions with notes until the assessment is deleted. Sharing exposes current notes to reviewers. Check reports before sharing and omit secrets and personal details.','The AI connector sends page text and screenshots of the page you name to your own AI app. HackerProof does not save them. It keeps only a count of reviews for the shared daily limit.'],
  terms:['Terms of use','Review only records you are authorized to use.', 'Use redacted references. Keep original documents with their owner. Check your scope before requesting a review.','Reports describe documentation at the time of review. They do not establish compliance or independent certification.']
 }
 export function Public({page,user,connected}){
  const article=info[page]
- return <div className="public"><header><nav><Brand/><a href="#/methodology">How it works</a><a href="#/about">About</a><a href="#/architecture">Architecture</a>
+ return <div className="public"><header><nav><Brand/><a href="#/methodology">How it works</a><a href="#/connect-ai">Use with your AI</a><a href="#/about">About</a><a href="#/architecture">Architecture</a>
  {connected&&!user&&<a href="#/sign-in">Sign in</a>}<a className="ink" href={connected&&!user?'#/sign-up':'#/workspace'}>{connected&&!user?'Create account':'Open workspace'}<ArrowUpRight/></a></nav></header>
- <main>{article ? <section className="essay" key={page}>
+ <main>{page === 'connect-ai' ? <ConnectAi/> : article ? <section className="essay" key={page}>
    <div className="essay-heading"><b>{article[0]}</b><Drawing kind={{about:'learning',methodology:'actions',privacy:'lock',terms:'reports'}[page]}/></div><h1>{article[1]}</h1>
    {article.slice(2).map(t => <p key={t}>{t}</p>)}
    <a href="#/demo">Explore the example →</a>
  </section> : <Home user={user}/>}</main>
- <footer><a href="#/">HackerProof</a>{Object.keys(info).map(k=><a href={'#/'+k} key={k}>{info[k][0]}</a>)}<a href="#/architecture">Architecture</a><a href="#/local">Local workspace</a></footer></div>
+ <footer><a href="#/">HackerProof</a>{Object.keys(info).map(k=><a href={'#/'+k} key={k}>{info[k][0]}</a>)}<a href="#/connect-ai">Use with your AI</a><a href="#/architecture">Architecture</a><a href="#/local">Local workspace</a></footer></div>
 }
